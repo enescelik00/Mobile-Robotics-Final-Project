@@ -86,6 +86,12 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - AMCL sıfır kovaryansla başladığı için parçacıklar ilk anda tek noktada; yayılmaları için RViz'den 2D Pose Estimate verilir
 - [x] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`): `send_goals.py`, hedefler `config/goals.yaml` içinde
   - 5 koşuda 3/3 hedef; başarısız hedefte durma ve Ctrl+C ile iptal denendi
+- [x] E5. AMCL ayarı ve T1/T2 provası (geçici harita, headless)
+  - `alpha2` ve `alpha3` 0.2 → 0.05: H1 varışında AMCL hatası aynı kayıtta 0.206 → 0.060 m, canlıda 0.04–0.06 m. E1 ve E2'deki AMCL açık konuları kapandı
+  - T1: 3 turda 9/9 hedef, AMCL hatası en çok 0.08 m. T2a (0.5 m, 20°): 3/3, yaklaşık 4 s'de toplandı
+  - T2b (yanlış koridor): 0/3; parçacıklar toplanıyor ama 1.74 m yanlış yerde. Global kurtarma + dönüş 0/3, ek sürüşle 1/3 (180° simetri). Doğru pozu yeniden vermek 3/3
+  - Açık konu: robot hedef merkezinden 0.17–0.29 m uzakta duruyor (`xy_goal_tolerance` 0.25); nihai haritada düşürülecek
+  - Nihai haritada tekrar: `~/serabot_tmp/e5/tests.sh` (ayarlar `config.yaml`)
 
 **Bitti sayılır:** nihai harita `main`'de; Enes'in tarafında robot geçici haritada en az bir hedefe gidiyor.
 
