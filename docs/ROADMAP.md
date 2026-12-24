@@ -77,7 +77,10 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - Ölçüm (24 Aralık, geçici harita, headless, ~5.3 m sürüş + 270° dönüş, iki koşu): duraklarda AMCL hatası 0.04–0.15 m ve en çok 4.7°, sonda 0.04–0.05 m ve 0.5°; odometri hatası sonda 0.014 m ve 0.6°. Gerçek zaman oranı 0.77–0.87
   - Nav2 node'ları ayrı süreçlerde (`use_composition: False`); tek container'da `/odom` ve `/scan` mesajları düşüyordu
   - Açık konu: bu kısa sürüşte AMCL odometriden daha hatalı; `alpha` değerleri T1/T2'de uzun sürüşle kararlaştırılacak
-- [ ] E2. Nav2 ayarları: footprint, hız sınırları, costmap'ler, planlayıcılar
+- [x] E2. Nav2 ayarları: footprint, hız sınırları, costmap'ler, planlayıcılar
+  - Ölçüm (24 Aralık, geçici harita, headless, 3 hedef × 2 tur): 6/6 başarılı, kurtarma davranışı yok, engele en yakın gerçek mesafe 0.117 m, varış hatası 0.07–0.23 m ve en çok 9.6°, gerçek zaman oranı 0.85
+  - MPPI yeterli hızda, DWB'ye gerek olmadı; RViz ve Gazebo penceresi açıkken henüz ölçülmedi
+  - Açık konu: H1 varışında AMCL hatası 0.21 ve 0.24 m; T1'de `alpha` değerleriyle birlikte bakılacak
 - [ ] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
 - [ ] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`)
 
