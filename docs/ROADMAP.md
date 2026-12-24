@@ -1,0 +1,138 @@
+# Yol Haritası: SeraBot Final Projesi
+
+Ödev metni: [Final_Project.pdf](Final_Project.pdf). Çelişki olursa ödev metni geçerlidir.
+
+| | |
+|---|---|
+| **Rapor teslimi** | 27 Aralık 2026 Pazar 23:59, Canvas, `1306220017_1306220032.pdf` |
+| **Sunum + canlı demo** | 28 Aralık 2026 Pazartesi 14:00, K-Z06 |
+| **Ekip** | Enes Çelik (1306220032), Ahmet Anıl Çay (1306220017) |
+
+Rapor zamanında yüklenmezse grup sunuma alınmıyor. Kendi iç hedefimiz raporu **27 Aralık 20:00**'de yüklemek.
+
+## 1. Hedef
+
+SeraBot seranın haritasını çıkarır, kayıtlı haritada konumunu bulur ve verilen hedeflere engellerden kaçarak gider.
+
+## 2. Kararlar
+
+### Paketler
+
+| Adım | Seçim | Neden | Bakılan alternatifler |
+|---|---|---|---|
+| Haritalama | `slam_toolbox` | 2D LiDAR + odometri için uygun, `.pgm` + `.yaml` kaydı kolay, Lyrical apt deposunda var | Cartographer (Lyrical apt'ta sadece mesaj paketi var), `rtabmap_slam` (3D/kamera ağırlıklı) |
+| Konumlama | `nav2_amcl` | Parçacık bulutu RViz'de görünür, yanlış poz testi için uygun, Nav2 ile hazır çalışır | `slam_toolbox` localization modu (parçacık bulutu yok), `mrpt_pf_localization` |
+| Global plan | Nav2 NavFn | Basit ve hızlı; dönebilen robot için yeterli | Smac planner |
+| Lokal plan | Nav2 MPPI | Engelin etrafından dolaşır | DWB (**yedek**: CPU yetmezse), Regulated Pure Pursuit (engelde durur, etrafından dolaşmaz) |
+
+### Dünya
+
+Ödev "tek oda yetmez" diyor. Mevcut sera 10 × 6 m, içinde koridorlar var ama dış duvarı tek oda. Ayrıca 180° döndürülünce kendine çok benziyor, bu AMCL'i yanıltabilir.
+
+**Öneri (Anıl ayrıntıyı belirler):** seranın doğusuna kapıyla bağlanan ikinci bir oda (depo), içinde bir bölme duvarı ve asimetrik birkaç eşya.
+
+Uyulacak sınırlar:
+- Geçitler ve kapılar en az **1.0 m** (robot 0.45 × 0.40 m).
+- Bütün engeller lazer düzleminden yüksek (zeminden 0.18 m), en az 0.35 m.
+- Seranın mevcut koordinatları ve spawn noktası (`-4.0, 0.875`) değişmez.
+- Dünya `tools/generate_greenhouse.py` ile üretilir, `.sdf` elle düzenlenmez.
+
+**Dünya dondurma:** nihai harita kaydedildikten sonra duvar ve eşya değişmez. Değişirse harita ve hedefler yeniden yapılır.
+
+## 3. İş bölümü
+
+| | Anıl (`anil`) | Enes (`enes`) |
+|---|---|---|
+| Ana sorumluluk | **Dünya, modeller, haritalama** | **Konumlama, navigasyon** |
+| Paketler | `serabot_gazebo`, `serabot_description` | `serabot_bringup`, `serabot_navigation` (haritalama dosyaları hariç) |
+| `serabot_navigation` içinde | `launch/mapping.launch.py`, `config/slam.yaml`, `rviz/mapping.rviz`, `maps/` | `launch/navigation.launch.py`, `config/nav2.yaml`, `rviz/navigation.rviz`, `scripts/` |
+| Ortam | `docker/`, `.github/` | `README.md`, `docs/INTERFACES.md`, `docs/ROADMAP.md` |
+
+Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişiklik gerekirse önce ona sorulur.
+
+## 4. Aşamalar
+
+### Aşama 0: Hazırlık (24 Aralık)
+
+- [x] **Enes:** `enes` ve `anil` branch'leri oluşturulur
+- [ ] **Ortak:** GitHub reposu açılır, Anıl davet edilir
+- [ ] **Enes:** Nav2, `slam_toolbox`, `rqt_tf_tree` kurulumu (WSL)
+- [ ] **Anıl:** aynı paketlerin kendi ortamına (`docker/Dockerfile`) eklenmesi
+- [x] **Enes:** `serabot_navigation` paket iskeleti (ilk commit'te, iki taraf aynı paketi ayrı ayrı oluşturmasın diye)
+- [ ] **Enes:** `simulation.launch.py` yeni repodan çalışıyor mu kontrolü
+
+**Bitti sayılır:** iki tarafta da `colcon build` geçiyor ve robot `teleop` ile sürülüyor.
+
+### Aşama 1: Paralel çalışma (25 Aralık)
+
+**Anıl, dünya ve haritalama**
+- [ ] A1. İkinci oda, bölme duvarı ve eşyalar (iki dünya dosyasında da)
+- [ ] A2. `slam.yaml`: `/scan`, `map`/`odom`/`base_footprint`, 8 m menzil, 0.05 m çözünürlük
+- [ ] A3. `mapping.launch.py` + `mapping.rviz`: dünya + robot + SLAM + RViz
+- [ ] A4. Nihai harita: `maps/greenhouse.pgm` + `greenhouse.yaml`. Haritalama sırası ve sonrası ekran görüntüleri alınır
+- [ ] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut
+
+**Enes, konumlama ve navigasyon** (A4'ü beklemez; mevcut seranın geçici haritasıyla başlar)
+- [ ] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
+- [ ] E2. Nav2 ayarları: footprint, hız sınırları, costmap'ler, planlayıcılar
+- [ ] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
+- [ ] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`)
+
+**Bitti sayılır:** nihai harita `main`'de; Enes'in tarafında robot geçici haritada en az bir hedefe gidiyor.
+
+### Aşama 2: Birleştirme ve testler (26 Aralık)
+
+- [ ] **Enes:** nihai haritaya geçiş, hedef noktalarının seçimi
+- [ ] **Enes:** T1 konumlama ve T2 yanlış başlangıç pozu testleri
+- [ ] **Enes:** T3 üç hedef
+- [ ] **Anıl:** T4 yeni engel
+- [ ] **Anıl:** T5 TF ağacı ve `use_sim_time` kontrolü
+- [ ] **Ortak:** kod dondurma, **26 Aralık gece**
+
+### Aşama 3: Rapor ve video (27 Aralık)
+
+- [ ] **Anıl:** raporda dünya, haritalama, TF ağacı, engel testi
+- [ ] **Enes:** raporda konumlama, navigasyon, sistem diyagramı, README
+- [ ] **Ortak:** parametre tablosu, sorunlar ve çözümler, sınırlamalar, katkı tablosu
+- [ ] **Enes:** yedek demo videosu (demo makinesi Enes'in dizüstüsü)
+- [ ] **Ortak:** repo hocanın erişimine açılır (§7)
+- [ ] **Ortak:** PDF Canvas'a yüklenir, hedef 20:00
+
+### Aşama 4: Sunum (27 Aralık gece, 28 Aralık sabah)
+
+- [ ] Slaytlar; herkes kendi bölümünü hazırlar ve anlatır
+- [ ] Demo makinesinde en az iki tam prova
+
+## 5. Testler
+
+Her testin ekran görüntüsü `docs/report/` altına konur.
+
+| Test | Nasıl | Geçer sayılması için |
+|---|---|---|
+| **T1** Konumlama | Doğru başlangıç pozu, robot gezdirilir | Parçacıklar toplanır, lazer duvarlarla örtüşür |
+| **T2** Yanlış poz | (a) küçük hata: ~0.5 m, 20°; (b) büyük hata: yanlış koridor | Sonuç dürüstçe raporlanır. (b) toplanmazsa kurtarma gösterilir: `/reinitialize_global_localization` + yerinde dönüş veya RViz'den doğru poz |
+| **T3** Üç hedef | Betikle sırayla, en az biri ikinci odada | Üçü de başarılı, çarpışma yok; 3 tekrar |
+| **T4** Yeni engel | Harita kaydından sonra yol üstüne engel | Engel costmap'te görünür, robot etrafından dolaşır |
+| **T5** TF | `rqt_tf_tree` | `map → odom → base_footprint → base_link → sensörler`, kopukluk yok |
+
+T2 ve T3'te tahmin, Gazebo'daki gerçek pozla karşılaştırılıp hata sayısal verilir.
+
+## 6. Riskler
+
+| Risk | Önlem |
+|---|---|
+| **`/cmd_vel` tipi:** köprü `Twist` bekliyor, yeni Nav2 sürümleri `TwistStamped` yayınlayabilir | Kurulumdan sonra ilk kontrol; ya Nav2 `enable_stamped_cmd_vel` ya köprü tipi değişir |
+| **Dönme merkezi ortada değil:** gövde `base_link`'ten 0.35 m öne, 0.11 m arkaya uzanıyor | Daire yarıçapı yerine dikdörtgen footprint, yeterli `inflation_radius` |
+| **Odometri kayması:** vizede uzun koşularda 1–3.3 m | Haritalarken yavaş dönüş ve aynı yerden tekrar geçiş; AMCL odometri hatası parametreleri |
+| **Simülasyon yavaş:** vizede GUI + RViz ile gerçek zamanın 0.4–0.7'si | `headless:=true`, gerekirse MPPI yerine DWB |
+| **Simetri:** AMCL yanlış koridora yerleşebilir | Asimetrik ikinci oda; sınırlama raporda anlatılır |
+| **Süre** | Önce uçtan uca çalışan sade sistem, sonra ince ayar. Ek özellik yok |
+
+## 7. Git düzeni
+
+- `main` her zaman derlenir ve çalışır. Doğrudan `main`'de geliştirme yapılmaz.
+- Enes `enes`, Anıl `anil` branch'inde çalışır. Bitmiş ve test edilmiş iş parçası `main`'e merge edilir.
+- Merge'den önce `main` kendi branch'ine alınır, derlenir ve denenir. Merge'den sonra diğer kişi `main`'i kendi branch'ine çeker.
+- Squash merge kullanılmaz; ödev her üyenin kendi commit'ini görmek istiyor.
+- Commit'ler büyük iş parçaları hâlinde alınır (kişi başı yaklaşık 4–6).
+- Repo şimdilik private. **Raporda link verilecek, hoca açabilmeli:** 27 Aralık'ta teslimden önce public yapılır ya da hoca davet edilir.
