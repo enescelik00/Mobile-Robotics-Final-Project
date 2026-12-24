@@ -1,0 +1,6 @@
+# Goals for scripts/send_goals.py, visited in this order.
+# x, y [m] and yaw [deg] in the map frame. The map origin is the spawn point.
+goals:
+  - {name: H1, x: 7.5, y: 0.0, yaw: 0.0}
+  - {name: H2, x: 4.0, y: -1.75, yaw: 180.0}
+  - {name: H3, x: 0.0, y: -1.75, yaw: 90.0}

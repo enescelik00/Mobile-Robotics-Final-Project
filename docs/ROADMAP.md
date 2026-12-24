@@ -81,8 +81,11 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - Ölçüm (24 Aralık, geçici harita, headless, 3 hedef × 2 tur): 6/6 başarılı, kurtarma davranışı yok, engele en yakın gerçek mesafe 0.117 m, varış hatası 0.07–0.23 m ve en çok 9.6°, gerçek zaman oranı 0.85
   - MPPI yeterli hızda, DWB'ye gerek olmadı; RViz ve Gazebo penceresi açıkken henüz ölçülmedi
   - Açık konu: H1 varışında AMCL hatası 0.21 ve 0.24 m; T1'de `alpha` değerleriyle birlikte bakılacak
-- [ ] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
-- [ ] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`)
+- [x] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
+  - Hareket halinde gerçek zaman oranı: Gazebo penceresi + RViz ile 0.40, sadece RViz ile 0.47–0.56; kontrolcü gecikme uyarısı yok
+  - AMCL sıfır kovaryansla başladığı için parçacıklar ilk anda tek noktada; yayılmaları için RViz'den 2D Pose Estimate verilir
+- [x] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`): `send_goals.py`, hedefler `config/goals.yaml` içinde
+  - 5 koşuda 3/3 hedef; başarısız hedefte durma ve Ctrl+C ile iptal denendi
 
 **Bitti sayılır:** nihai harita `main`'de; Enes'in tarafında robot geçici haritada en az bir hedefe gidiyor.
 
