@@ -2,7 +2,7 @@
 
 1. serabot_bringup/simulation.launch.py: Gazebo, SeraBot and the bridges (no RViz).
 2. nav2_bringup/bringup_launch.py with config/nav2.yaml: map_server, AMCL and Nav2.
-3. Optional RViz with the Nav2 default view (fixed frame map).
+3. Optional RViz with rviz/navigation.rviz (fixed frame map).
 
 The map origin is the spawn point, so AMCL starts at (0, 0, 0) (config/nav2.yaml).
 """
@@ -68,5 +68,6 @@ def generate_launch_description() -> LaunchDescription:
         _include('nav2_bringup', 'rviz_launch.py', {
             'namespace': '',  # the default is "navigation", our topics have no namespace
             'use_sim_time': 'true',
+            'rviz_config': PathJoinSubstitution([nav_share, 'rviz', 'navigation.rviz']),
         }, condition=IfCondition(LaunchConfiguration('rviz'))),
     ])
