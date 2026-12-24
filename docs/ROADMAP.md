@@ -32,7 +32,7 @@ SeraBot seranın haritasını çıkarır, kayıtlı haritada konumunu bulur ve v
 **Öneri (Anıl ayrıntıyı belirler):** seranın doğusuna kapıyla bağlanan ikinci bir oda (depo), içinde bir bölme duvarı ve asimetrik birkaç eşya.
 
 Uyulacak sınırlar:
-- Geçitler ve kapılar en az **1.0 m** (robot 0.45 × 0.40 m).
+- Geçitler ve kapılar en az **1.0 m** (robot 0.45 × 0.52 m; genişlik tekerlek çarpışma küreleriyle).
 - Bütün engeller lazer düzleminden yüksek (zeminden 0.18 m), en az 0.35 m.
 - Seranın mevcut koordinatları ve spawn noktası (`-4.0, 0.875`) değişmez.
 - Dünya `tools/generate_greenhouse.py` ile üretilir, `.sdf` elle düzenlenmez.
@@ -56,10 +56,10 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 
 - [x] **Enes:** `enes` ve `anil` branch'leri oluşturulur
 - [ ] **Ortak:** GitHub reposu açılır, Anıl davet edilir
-- [ ] **Enes:** Nav2, `slam_toolbox`, `rqt_tf_tree` kurulumu (WSL)
+- [x] **Enes:** Nav2 (1.5.4), `slam_toolbox` (2.10.0), `rqt_tf_tree` kurulumu (WSL)
 - [ ] **Anıl:** aynı paketlerin kendi ortamına (`docker/Dockerfile`) eklenmesi
 - [x] **Enes:** `serabot_navigation` paket iskeleti (ilk commit'te, iki taraf aynı paketi ayrı ayrı oluşturmasın diye)
-- [ ] **Enes:** `simulation.launch.py` yeni repodan çalışıyor mu kontrolü
+- [x] **Enes:** `simulation.launch.py` yeni repodan çalışıyor mu kontrolü (E1 içinde, `headless:=true`; Gazebo penceresi ve teleop henüz denenmedi)
 
 **Bitti sayılır:** iki tarafta da `colcon build` geçiyor ve robot `teleop` ile sürülüyor.
 
@@ -73,7 +73,10 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 - [ ] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut
 
 **Enes, konumlama ve navigasyon** (A4'ü beklemez; mevcut seranın geçici haritasıyla başlar)
-- [ ] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
+- [x] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
+  - Ölçüm (24 Aralık, geçici harita, headless, ~5.3 m sürüş + 270° dönüş, iki koşu): duraklarda AMCL hatası 0.04–0.15 m ve en çok 4.7°, sonda 0.04–0.05 m ve 0.5°; odometri hatası sonda 0.014 m ve 0.6°. Gerçek zaman oranı 0.77–0.87
+  - Nav2 node'ları ayrı süreçlerde (`use_composition: False`); tek container'da `/odom` ve `/scan` mesajları düşüyordu
+  - Açık konu: bu kısa sürüşte AMCL odometriden daha hatalı; `alpha` değerleri T1/T2'de uzun sürüşle kararlaştırılacak
 - [ ] E2. Nav2 ayarları: footprint, hız sınırları, costmap'ler, planlayıcılar
 - [ ] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
 - [ ] E4. Üç hedefi sırayla gönderen betik (`nav2_simple_commander`)
@@ -121,8 +124,8 @@ T2 ve T3'te tahmin, Gazebo'daki gerçek pozla karşılaştırılıp hata sayısa
 
 | Risk | Önlem |
 |---|---|
-| **`/cmd_vel` tipi:** köprü `Twist` bekliyor, yeni Nav2 sürümleri `TwistStamped` yayınlayabilir | Kurulumdan sonra ilk kontrol; ya Nav2 `enable_stamped_cmd_vel` ya köprü tipi değişir |
-| **Dönme merkezi ortada değil:** gövde `base_link`'ten 0.35 m öne, 0.11 m arkaya uzanıyor | Daire yarıçapı yerine dikdörtgen footprint, yeterli `inflation_radius` |
+| **`/cmd_vel` tipi:** köprü `Twist` bekliyor, kurulu Nav2 1.5.4 varsayılan olarak `TwistStamped` yayınlıyor (`twist_publisher.hpp`) | `nav2.yaml` içinde hız yayınlayan/dinleyen bütün node'larda `enable_stamped_cmd_vel: false`; köprü değişmez (teleop da `Twist`). E1'de çalışırken doğrulanır |
+| **Dönme merkezi ortada değil:** gövde `base_link`'ten 0.35 m öne, 0.11 m arkaya, yanlara 0.26 m uzanıyor | Daire yarıçapı yerine dikdörtgen footprint (x −0.11…0.35, y ±0.26), yeterli `inflation_radius` |
 | **Odometri kayması:** vizede uzun koşularda 1–3.3 m | Haritalarken yavaş dönüş ve aynı yerden tekrar geçiş; AMCL odometri hatası parametreleri |
 | **Simülasyon yavaş:** vizede GUI + RViz ile gerçek zamanın 0.4–0.7'si | `headless:=true`, gerekirse MPPI yerine DWB |
 | **Simetri:** AMCL yanlış koridora yerleşebilir | Asimetrik ikinci oda; sınırlama raporda anlatılır |
