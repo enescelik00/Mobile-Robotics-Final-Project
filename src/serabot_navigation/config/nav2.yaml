@@ -65,7 +65,10 @@ bt_navigator:
     odom_topic: odom
     bt_loop_duration: 10
     filter_duration: 0.3
-    default_server_timeout: 20
+    # Default 20 ms is too short for a busy computer: the planner and controller confirmed new
+    # goals too late, which counted as a failure, triggered recoveries and aborted goals
+    # (error 107). With 500 ms the same obstacle test had no recovery.
+    default_server_timeout: 500
     default_cancel_timeout: 50
     wait_for_service_timeout: 1000
     introspection_mode: "disabled"
