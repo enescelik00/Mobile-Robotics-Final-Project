@@ -5,9 +5,12 @@
 
 amcl:
   ros__parameters:
-    # Odometry noise: 0.2 is far too much for our odometry (0.03 m drift over a 71 m drive).
-    # The heading spread it causes made the estimate lag 0.2 m behind in the corridors, where
-    # the scan hardly fixes x. Lower values (0.005) recover worse when the odometry drifts.
+    # Odometry noise: 0.2 is far too much for our odometry. The heading spread it causes made the
+    # estimate lag 0.2 m behind in the corridors, where the scan hardly fixes x.
+    # Measured drift against the true pose: 0.03 m and 0.5 deg over 71 m driven by Nav2, but
+    # 0.4 to 1.1 m and 3 to 8 deg over 37 m with many in-place turns at teleop speeds (it jumps at
+    # abrupt clockwise accelerations). 0.05 gave a smaller error than 0.2 on both recordings;
+    # lower values (0.005) recover worse when the odometry drifts.
     alpha1: 0.2
     alpha2: 0.05  # heading noise from driving; spread headings shorten the mean step
     alpha3: 0.05  # distance noise from driving; each of the two alone halved the lag
@@ -134,7 +137,7 @@ controller_server:
     general_goal_checker:
       stateful: true
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.25
+      xy_goal_tolerance: 0.15  # with 0.25 the robot stopped up to 0.29 m from the goal
       yaw_goal_tolerance: 0.25
       path_length_tolerance: 1.0
     PathHandler:
@@ -208,7 +211,8 @@ controller_server:
         enabled: true
         cost_power: 1
         cost_weight: 3.0
-        threshold_to_consider: 0.5
+        threshold_to_consider: 0.15  # same as xy_goal_tolerance: with 0.5 the robot turned to the
+        # goal heading too early, ended 0.17 m beside the goal and could not move sideways
       PreferForwardCritic:
         enabled: true
         cost_power: 1

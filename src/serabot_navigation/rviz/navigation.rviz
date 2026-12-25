@@ -212,8 +212,8 @@ Visualization Manager:
       Name: Current View
       Target Frame: <Fixed Frame>
       Angle: 0
-      Scale: 90
-      X: 4
+      Scale: 70
+      X: 6.3
       Y: -0.9
       Near Clip Distance: 0.01
       Value: TopDownOrtho (rviz_default_plugins)
