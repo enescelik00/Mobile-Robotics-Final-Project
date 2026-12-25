@@ -55,9 +55,9 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 ### Aşama 0: Hazırlık (24 Aralık)
 
 - [x] **Enes:** `enes` ve `anil` branch'leri oluşturulur
-- [ ] **Ortak:** GitHub reposu açılır, Anıl davet edilir
+- [x] **Ortak:** GitHub reposu açılır, Anıl davet edilir
 - [x] **Enes:** Nav2 (1.5.4), `slam_toolbox` (2.10.0), `rqt_tf_tree` kurulumu (WSL)
-- [ ] **Anıl:** aynı paketlerin kendi ortamına (`docker/Dockerfile`) eklenmesi
+- [x] **Anıl:** aynı paketlerin kendi ortamına (`docker/Dockerfile`) eklenmesi
 - [x] **Enes:** `serabot_navigation` paket iskeleti (ilk commit'te, iki taraf aynı paketi ayrı ayrı oluşturmasın diye)
 - [x] **Enes:** `simulation.launch.py` yeni repodan çalışıyor mu kontrolü (E1 içinde, `headless:=true`; Gazebo penceresi ve teleop henüz denenmedi)
 
@@ -66,11 +66,15 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 ### Aşama 1: Paralel çalışma (25 Aralık)
 
 **Anıl, dünya ve haritalama**
-- [ ] A1. İkinci oda, bölme duvarı ve eşyalar (iki dünya dosyasında da)
-- [ ] A2. `slam.yaml`: `/scan`, `map`/`odom`/`base_footprint`, 8 m menzil, 0.05 m çözünürlük
-- [ ] A3. `mapping.launch.py` + `mapping.rviz`: dünya + robot + SLAM + RViz
-- [ ] A4. Nihai harita: `maps/greenhouse.pgm` + `greenhouse.yaml`. Haritalama sırası ve sonrası ekran görüntüleri alınır
-- [ ] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut
+- [x] A1. İkinci oda, bölme duvarı ve eşyalar (iki dünya dosyasında da)
+- [x] A2. `slam.yaml`: `/scan`, `map`/`odom`/`base_footprint`, 8 m menzil, 0.05 m çözünürlük
+- [x] A3. `mapping.launch.py` + `mapping.rviz`: dünya + robot + SLAM + RViz
+- [x] A4. Nihai harita: `maps/greenhouse.pgm` + `greenhouse.yaml`. Haritalama sırası ve sonrası ekran görüntüleri alınır
+  - Dünya ölçüleriyle karşılaştırma: dolu hücrelerin duvar ve eşya yüzeyine uzaklığı ortalama 0.031 m, en çok 0.115 m
+  - **Dünya donduruldu (25 Aralık):** duvar ve eşya artık değişmez
+- [x] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut: `ros2 launch serabot_gazebo spawn_obstacle.launch.py`
+  - Varsayılan yer harita koordinatında (8.0, −0.175); eski H1 (7.5, 0) hedefiyle çakışıyor, hedefler değişecek
+  - Açık konu: Anıl'ın kasalı tek denemesinde 3/3 hedef, ama 6 kurtarma davranışı; hızlı makinede tekrarlanacak
 
 **Enes, konumlama ve navigasyon** (A4'ü beklemez; mevcut seranın geçici haritasıyla başlar)
 - [x] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
@@ -90,6 +94,7 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - `alpha2` ve `alpha3` 0.2 → 0.05: H1 varışında AMCL hatası aynı kayıtta 0.206 → 0.060 m, canlıda 0.04–0.06 m. E1 ve E2'deki AMCL açık konuları kapandı
   - T1: 3 turda 9/9 hedef, AMCL hatası en çok 0.08 m. T2a (0.5 m, 20°): 3/3, yaklaşık 4 s'de toplandı
   - T2b (yanlış koridor): 0/3; parçacıklar toplanıyor ama 1.74 m yanlış yerde. Global kurtarma + dönüş 0/3, ek sürüşle 1/3 (180° simetri). Doğru pozu yeniden vermek 3/3
+  - Açık konu: odometri kayması çelişkili. E5'te 71 m'de 0.03 m ve 0.5°, Anıl'ın bol dönüşlü tek turunda ~35 m'de 0.4 m ve 8–10°. Nihai haritada ölçülecek, `nav2.yaml` yorumu ona göre düzeltilecek
   - Açık konu: robot hedef merkezinden 0.17–0.29 m uzakta duruyor (`xy_goal_tolerance` 0.25); nihai haritada düşürülecek
   - Nihai haritada tekrar: `~/serabot_tmp/e5/tests.sh` (ayarlar `config.yaml`)
 
