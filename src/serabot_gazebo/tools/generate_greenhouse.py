@@ -8,6 +8,10 @@ them so the decorations line up with the collision geometry (INTERFACES 4.2).
 Run from anywhere:  python src/serabot_gazebo/tools/generate_greenhouse.py
 
 Frame: world origin at the greenhouse centre, x along the plant beds, z up.
+A door in the east wall leads to a depot with a partition wall. The depot is asymmetric on
+purpose: the greenhouse alone looks almost the same after a 180 deg turn, which can mislead
+AMCL. Every passage is at least 1.0 m wide (the robot is 0.52 m wide) and every obstacle is
+at least 0.35 m high (the LiDAR plane is at 0.18 m).
 """
 
 import math
@@ -54,6 +58,29 @@ POTS: Tuple[Tuple[float, float], ...] = (
     (-4.2, -1.80),   # west turning area
 )
 
+# Door in the east greenhouse wall, between the frame posts at y = +-1.2. Off centre, so it
+# also breaks the symmetry of the greenhouse.
+DOOR_Y = (-0.1, 1.1)
+
+# Depot (second room) behind the east wall: same y range as the greenhouse, x up to
+# DEPOT_X_MAX (interior).
+DEPOT_X_MIN = HALF_X + WALL_THICKNESS
+DEPOT_X_MAX = 9.6
+# The partition runs from the depot's east wall towards the greenhouse and leaves a 1.6 m
+# opening to the south part.
+PARTITION_Y = -0.7
+PARTITION_X_MIN = 6.7
+
+# Depot furniture: boxes (name, x, y, size x, size y, height, colour name).
+DEPOT_BOXES: Tuple[Tuple[str, float, float, float, float, float, str], ...] = (
+    ('shelf', 7.4, 2.8, 2.0, 0.4, 0.90, 'shelf'),     # against the north wall
+    ('crate', 7.2, 0.9, 0.5, 0.5, 0.60, 'crate'),     # free standing, 1.3 m or more around it
+    ('workbench', 9.35, -2.4, 0.5, 1.2, 0.80, 'shelf'),  # south-east corner
+    ('pallet', 7.3, -2.7, 0.8, 0.6, 0.45, 'crate'),   # against the south wall
+)
+# Water tank in the corner of the east wall and the partition: x, y, radius, height.
+DEPOT_TANK = (9.2, -0.25, 0.4, 0.90)
+
 # Colours (RGB, linear-ish values as Gazebo uses them).
 WALL_RGB = (0.80, 0.82, 0.80)
 FLOOR_RGB = (0.55, 0.55, 0.52)
@@ -62,6 +89,9 @@ SOIL_RGB = (0.20, 0.14, 0.10)
 FOLIAGE_RGB = (0.10, 0.45, 0.12)
 TOMATO_RGB = (1.0, 0.0, 0.0)
 POT_RGB = (0.30, 0.34, 0.40)
+DEPOT_WALL_RGB = (0.72, 0.68, 0.60)
+TANK_RGB = (0.20, 0.40, 0.65)
+DEPOT_RGB = {'shelf': (0.42, 0.44, 0.48), 'crate': (0.62, 0.45, 0.25)}
 
 WORLDS = Path(__file__).resolve().parent.parent / 'worlds'
 
@@ -95,26 +125,63 @@ def mesh_visual(name: str, model: str, pose: Tuple[float, ...] = (0, 0, 0, 0, 0,
             f'<uri>model://{model}/meshes/{model}.obj</uri></mesh></geometry></visual>')
 
 
-def walls() -> str:
-    t, h = WALL_THICKNESS, WALL_HEIGHT
-    lx = 2 * HALF_X + 2 * t
-    ly = 2 * HALF_Y
+def static_boxes(model: str, specs: List[Tuple]) -> str:
+    """Static model of boxes standing on the floor: (name, x, y, size x, size y, height, rgb)."""
     parts = []
-    specs = [
-        ('north', (0, HALF_Y + t / 2, h / 2, 0, 0, 0), (lx, t, h)),
-        ('south', (0, -HALF_Y - t / 2, h / 2, 0, 0, 0), (lx, t, h)),
-        ('east', (HALF_X + t / 2, 0, h / 2, 0, 0, 0), (t, ly, h)),
-        ('west', (-HALF_X - t / 2, 0, h / 2, 0, 0, 0), (t, ly, h)),
-    ]
-    for name, pose, size in specs:
+    for name, x, y, sx, sy, h, rgb in specs:
+        pose, size = (x, y, h / 2, 0, 0, 0), (sx, sy, h)
         parts.append(box_collision(f'{name}_collision', pose, size))
-        parts.append(box_visual(f'{name}_visual', pose, size, WALL_RGB))
+        parts.append(box_visual(f'{name}_visual', pose, size, rgb))
     body = '\n        '.join(parts)
     return f'''
-    <model name="walls">
+    <model name="{model}">
       <static>true</static>
       <link name="link">
         {body}
+      </link>
+    </model>'''
+
+
+def walls() -> str:
+    """Greenhouse walls; the east wall is split by the door to the depot."""
+    t, h = WALL_THICKNESS, WALL_HEIGHT
+    lx = 2 * HALF_X + 2 * t
+    door_min, door_max = DOOR_Y
+    south, north = door_min + HALF_Y, HALF_Y - door_max
+    return static_boxes('walls', [
+        ('north', 0, HALF_Y + t / 2, lx, t, h, WALL_RGB),
+        ('south', 0, -HALF_Y - t / 2, lx, t, h, WALL_RGB),
+        ('east_south', HALF_X + t / 2, -HALF_Y + south / 2, t, south, h, WALL_RGB),
+        ('east_north', HALF_X + t / 2, HALF_Y - north / 2, t, north, h, WALL_RGB),
+        ('west', -HALF_X - t / 2, 0, t, 2 * HALF_Y, h, WALL_RGB),
+    ])
+
+
+def depot() -> str:
+    """Second room: walls, partition and furniture (primitives in both worlds)."""
+    t, h = WALL_THICKNESS, WALL_HEIGHT
+    # North and south walls continue the greenhouse walls and cover the east corners.
+    length = DEPOT_X_MAX + t - DEPOT_X_MIN
+    mid = DEPOT_X_MIN + length / 2
+    part = DEPOT_X_MAX - PARTITION_X_MIN
+    out = static_boxes('depot_walls', [
+        ('north', mid, HALF_Y + t / 2, length, t, h, DEPOT_WALL_RGB),
+        ('south', mid, -HALF_Y - t / 2, length, t, h, DEPOT_WALL_RGB),
+        ('east', DEPOT_X_MAX + t / 2, 0, t, 2 * HALF_Y, h, DEPOT_WALL_RGB),
+        ('partition', PARTITION_X_MIN + part / 2, PARTITION_Y, part, t, h, DEPOT_WALL_RGB),
+    ])
+    out += static_boxes('depot_furniture', [
+        (*spec, DEPOT_RGB[colour]) for *spec, colour in DEPOT_BOXES])
+    x, y, radius, height = DEPOT_TANK
+    geom = (f'<geometry><cylinder><radius>{fmt(radius)}</radius>'
+            f'<length>{fmt(height)}</length></cylinder></geometry>')
+    return out + f'''
+    <model name="depot_tank">
+      <static>true</static>
+      <pose>{fmt(x, y, height / 2)} 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">{geom}</collision>
+        <visual name="visual">{geom}{material(TANK_RGB)}</visual>
       </link>
     </model>'''
 
@@ -192,7 +259,7 @@ def frame() -> str:
 
 
 def world(decorated: bool) -> str:
-    models = walls()
+    models = walls() + depot()
     models += ''.join(bed(i, y, decorated) for i, y in enumerate(BED_Y))
     models += ''.join(pot(i, x, y, decorated) for i, (x, y) in enumerate(POTS))
     if decorated:
@@ -204,8 +271,9 @@ def world(decorated: bool) -> str:
 <!--
   SeraBot greenhouse world, {kind} (owner: S2).
   {source} is GENERATED by tools/generate_greenhouse.py; edit the generator.
-  Interior 10 x 6 m, three plant beds along x, pots as corridor obstacles,
-  pure red tomatoes at camera height. Collision geometry is primitive (ADR-018).
+  Greenhouse 10 x 6 m, three plant beds along x, pots as corridor obstacles,
+  pure red tomatoes at camera height; a door in the east wall leads to a
+  4.5 x 6 m depot with a partition. Collision geometry is primitive (ADR-018).
 -->
 <sdf version="1.10">
   <world name="{WORLD_NAME}">
