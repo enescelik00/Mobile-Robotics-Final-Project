@@ -98,7 +98,8 @@ wrong. Compare the laser points with the walls: a small particle cloud alone doe
 that the pose is right.
 
 If the estimate does not converge, set the correct pose with **2D Pose Estimate**. AMCL can
-also spread its particles over the whole map; turn and drive the robot afterwards:
+also spread its particles over the whole map. Drive the robot slowly into the depot afterwards;
+turning on the spot in a corridor was not enough in our tests, because the corridors look alike:
 
 ```bash
 ros2 service call /reinitialize_global_localization std_srvs/srv/Empty

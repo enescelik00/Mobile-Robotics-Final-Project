@@ -74,17 +74,17 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - **Dünya donduruldu (25 Aralık):** duvar ve eşya artık değişmez
 - [x] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut: `ros2 launch serabot_gazebo spawn_obstacle.launch.py`
   - Varsayılan yer harita koordinatında (8.0, −0.175); eski H1 (7.5, 0) hedefiyle çakışıyor, hedefler değişecek
-  - Açık konu: Anıl'ın kasalı tek denemesinde 3/3 hedef, ama 6 kurtarma davranışı; hızlı makinede tekrarlanacak
+  - Açık konu: Anıl'ın kasalı tek denemesinde 6 kurtarma davranışı oldu; Enes'in makinesinde 3 koşuda 0. Sebebi bulunamadı
 
 **Enes, konumlama ve navigasyon** (A4'ü beklemez; mevcut seranın geçici haritasıyla başlar)
 - [x] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
   - Ölçüm (24 Aralık, geçici harita, headless, ~5.3 m sürüş + 270° dönüş, iki koşu): duraklarda AMCL hatası 0.04–0.15 m ve en çok 4.7°, sonda 0.04–0.05 m ve 0.5°; odometri hatası sonda 0.014 m ve 0.6°. Gerçek zaman oranı 0.77–0.87
   - Nav2 node'ları ayrı süreçlerde (`use_composition: False`); tek container'da `/odom` ve `/scan` mesajları düşüyordu
-  - Açık konu: bu kısa sürüşte AMCL odometriden daha hatalı; `alpha` değerleri T1/T2'de uzun sürüşle kararlaştırılacak
+  - Bu kısa sürüşte AMCL odometriden daha hatalıydı (E5'te çözüldü)
 - [x] E2. Nav2 ayarları: footprint, hız sınırları, costmap'ler, planlayıcılar
   - Ölçüm (24 Aralık, geçici harita, headless, 3 hedef × 2 tur): 6/6 başarılı, kurtarma davranışı yok, engele en yakın gerçek mesafe 0.117 m, varış hatası 0.07–0.23 m ve en çok 9.6°, gerçek zaman oranı 0.85
   - MPPI yeterli hızda, DWB'ye gerek olmadı; RViz ve Gazebo penceresi açıkken henüz ölçülmedi
-  - Açık konu: H1 varışında AMCL hatası 0.21 ve 0.24 m; T1'de `alpha` değerleriyle birlikte bakılacak
+  - Açık konu: H1 varışında AMCL hatası 0.21 ve 0.24 m (E5'te çözüldü)
 - [x] E3. `navigation.rviz`: parçacık bulutu, global/lokal plan, global/lokal costmap
   - Hareket halinde gerçek zaman oranı: Gazebo penceresi + RViz ile 0.40, sadece RViz ile 0.47–0.56; kontrolcü gecikme uyarısı yok
   - AMCL sıfır kovaryansla başladığı için parçacıklar ilk anda tek noktada; yayılmaları için RViz'den 2D Pose Estimate verilir
@@ -94,17 +94,23 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - `alpha2` ve `alpha3` 0.2 → 0.05: H1 varışında AMCL hatası aynı kayıtta 0.206 → 0.060 m, canlıda 0.04–0.06 m. E1 ve E2'deki AMCL açık konuları kapandı
   - T1: 3 turda 9/9 hedef, AMCL hatası en çok 0.08 m. T2a (0.5 m, 20°): 3/3, yaklaşık 4 s'de toplandı
   - T2b (yanlış koridor): 0/3; parçacıklar toplanıyor ama 1.74 m yanlış yerde. Global kurtarma + dönüş 0/3, ek sürüşle 1/3 (180° simetri). Doğru pozu yeniden vermek 3/3
-  - Açık konu: odometri kayması çelişkili. E5'te 71 m'de 0.03 m ve 0.5°, Anıl'ın bol dönüşlü tek turunda ~35 m'de 0.4 m ve 8–10°. Nihai haritada ölçülecek, `nav2.yaml` yorumu ona göre düzeltilecek
-  - Açık konu: robot hedef merkezinden 0.17–0.29 m uzakta duruyor (`xy_goal_tolerance` 0.25); nihai haritada düşürülecek
+  - Odometri kayması çelişkili görünüyordu: E5'te 71 m'de 0.03 m ve 0.5°, Anıl'ın bol dönüşlü tek turunda ~35 m'de 0.4 m ve 8–10°. E6'da açıklandı
+  - Açık konu: robot hedef merkezinden 0.17–0.29 m uzakta duruyor (`xy_goal_tolerance` 0.25; E6'da düzeltildi)
   - Nihai haritada tekrar: `~/serabot_tmp/e5/tests.sh` (ayarlar `config.yaml`)
 
 **Bitti sayılır:** nihai harita `main`'de; Enes'in tarafında robot geçici haritada en az bir hedefe gidiyor.
 
 ### Aşama 2: Birleştirme ve testler (26 Aralık)
 
-- [ ] **Enes:** nihai haritaya geçiş, hedef noktalarının seçimi
-- [ ] **Enes:** T1 konumlama ve T2 yanlış başlangıç pozu testleri
-- [ ] **Enes:** T3 üç hedef
+- [x] **Enes (E6):** nihai haritaya geçiş, hedef noktalarının seçimi
+  - Hedefler: H1 depo girişi, H2 deponun güneyi, H3 seranın batısı. `xy_goal_tolerance` 0.15, `GoalAngleCritic` eşiği 0.15
+  - Odometri: Nav2'nin yumuşak sürüşünde kayma çok az; bol dönüşlü 37 m'lik sürüşte 0.4–1.1 m ve 3–8°. Hata sert kalkış ve duruşlarda, sadece saat yönündeki ivmelenmede oluşuyor (sebebi bulunamadı)
+- [x] **Enes:** T1 konumlama ve T2 yanlış başlangıç pozu testleri
+  - T1: 9/9 hedef, AMCL hatası en çok 0.15 m. T2a: 3/3, 4–8 s'de toplandı. T2b: 0/3, tahmin 1.7 m yanlış yerde kalıyor
+  - Kurtarma: doğru pozu yeniden vermek 3/3; global konumlama koridorda dönüşle 0/6, depoya kadar sürülünce 4/4 (yarıda kalan 2 deneme sayılmadı)
+- [x] **Enes:** T3 üç hedef
+  - 3 tekrar, 9/9 hedef, kurtarma 0, çarpışma yok. En küçük mesafe 0.133 m, varış hatası 0.07–0.12 m ve en çok 12.6°
+  - Kasalı 2 koşu: 6/6 hedef, kurtarma 0, kasaya en küçük mesafe 0.147 m
 - [ ] **Anıl:** T4 yeni engel
 - [ ] **Anıl:** T5 TF ağacı ve `use_sim_time` kontrolü
 - [ ] **Ortak:** kod dondurma, **26 Aralık gece**
