@@ -18,6 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-rqt-plot \
         ros-${ROS_DISTRO}-cv-bridge \
         ros-${ROS_DISTRO}-ament-flake8 \
+        ros-${ROS_DISTRO}-navigation2 \
+        ros-${ROS_DISTRO}-nav2-bringup \
+        ros-${ROS_DISTRO}-slam-toolbox \
+        ros-${ROS_DISTRO}-rqt-tf-tree \
         python3-opencv \
         python3-pytest \
         liburdfdom-tools \
