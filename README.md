@@ -103,7 +103,7 @@ that the pose is right.
 
 If the estimate does not converge, set the correct pose with **2D Pose Estimate**; this worked
 every time in our tests. AMCL can also spread its particles over the whole map. That is less
-reliable: turning in a corridor never found the pose, because the corridors look alike, and
+reliable: turning in a corridor rarely found the pose, because the corridors look alike, and
 driving on into the depot found it only in some of the runs:
 
 ```bash
