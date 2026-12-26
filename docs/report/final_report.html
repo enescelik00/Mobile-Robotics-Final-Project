@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<!--
+  Source of 1306220017_1306220032.pdf. Build (in docs/report, one line):
+  chrome --headless --disable-gpu --no-pdf-header-footer
+         --print-to-pdf=1306220017_1306220032.pdf file:///<full path>/final_report.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SeraBot: Mapping, Localization and Navigation</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 18mm; @bottom-right { content: counter(page); font: 8.5pt "Segoe UI", Arial, sans-serif; color: #77756d; } }
+* { box-sizing: border-box; }
+body { font: 10.3pt/1.45 "Segoe UI", Arial, sans-serif; color: #1f1f1d; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; break-after: avoid; }
+h1 { font-size: 23pt; line-height: 1.2; margin: 0 0 5pt; }
+h2 { font-size: 16pt; margin: 20pt 0 6pt; }
+h3 { font-size: 12.5pt; margin: 13pt 0 4pt; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 7pt; padding-left: 15pt; } li { margin-bottom: 2.5pt; }
+a { color: #1f5fae; }
+code { font: 0.88em Consolas, "Courier New", monospace; background: #f3f1ea; border-radius: 3px; padding: 0.5pt 2.5pt; }
+pre { font: 8.8pt/1.45 Consolas, "Courier New", monospace; background: #f7f6f2; border-radius: 4px; padding: 6pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+table { break-inside: avoid; border-collapse: collapse; width: 100%; margin: 5pt 0 10pt; font-size: 9pt; line-height: 1.35; }
+th, td { border: 0.7pt solid #dcd9ce; padding: 3.2pt 5.5pt; text-align: left; vertical-align: top; }
+th { background: #f4f2eb; font-weight: 600; color: #4c4a44; }
+thead { display: table-header-group; } tr { break-inside: avoid; }
+table.fit { width: auto; }
+td code { background: none; padding: 0; overflow-wrap: anywhere; }
+td.n { white-space: nowrap; }
+figure { margin: 7pt 0 10pt; break-inside: avoid; }
+figure img { display: block; width: 100%; }
+figcaption { font-size: 8.9pt; line-height: 1.4; color: #55534c; margin-top: 3.5pt; }
+.frame { border: 0.7pt solid #dcd9ce; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt 10pt; margin: 7pt 0 10pt; }
+.grid figure { margin: 0; }
+.crop { position: relative; overflow: hidden; width: 100%; }
+.crop img { position: absolute; max-width: none; }
+.map { aspect-ratio: 936 / 402; } .map img { width: 141.88%; left: -39.53%; top: -76.12%; }
+.nav { aspect-ratio: 908 / 396; } .nav img { width: 146.26%; left: -44.49%; top: -77.78%; }
+.near { aspect-ratio: 310 / 265; } .near img { width: 428.39%; left: -258.06%; top: -130.19%; }
+.keep { break-inside: avoid; } .lead { break-after: avoid; }
+.sub { color: #55534c; margin-bottom: 9pt; }
+</style>
+</head>
+<body>
+
+<h1>SeraBot: Mapping, Localization and Navigation</h1>
+<p class="sub">BIMU4101 Introduction to Mobile Robotics, Final Project Report · December 2026</p>
+<p>SeraBot is our own differential-drive robot from the midterm project. In this project it maps a simulated greenhouse, finds its position in the saved map, and drives to goal poses while avoiding obstacles. The algorithms come from existing ROS 2 packages. Our work was choosing them, configuring them for our robot and making them run as one system.</p>
+
+<h2>1. Group and repository</h2>
+<table class="fit">
+<thead><tr><th>Member</th><th>Student number</th></tr></thead>
+<tr><td>Ahmet Anıl Çay</td><td>1306220017</td></tr>
+<tr><td>Enes Çelik</td><td>1306220032</td></tr>
+</table>
+<p><b>Repository:</b> <a href="https://github.com/enescelik00/Mobile-Robotics-Final-Project">github.com/enescelik00/Mobile-Robotics-Final-Project</a></p>
+<p><b>Environment:</b> Ubuntu 26.04, ROS 2 Lyrical, Gazebo Jetty, Nav2 1.5.4 and <code>slam_toolbox</code> 2.10.0. The README explains the installation and how to run both modes and the tests.</p>
+<p>Our package <code>serabot_navigation</code> contains the launch files, the parameters, the saved map and the RViz views. Each mode has one launch file:</p>
+<pre>ros2 launch serabot_navigation mapping.launch.py       # world + robot + SLAM + RViz
+ros2 launch serabot_navigation navigation.launch.py    # saved map + AMCL + Nav2 instead of SLAM
+ros2 run serabot_navigation send_goals.py              # sends the three goals in sequence</pre>
+
+<h2>2. System overview</h2>
+<h3>2.1 Robot and world</h3>
+<div class="grid" style="grid-template-columns: 0.62fr 1.38fr; align-items: end;">
+<figure><img src="robot.jpg" alt="SeraBot model"><figcaption>Figure 1. SeraBot. The LiDAR is the white dome at the front.</figcaption></figure>
+<figure><img src="world_gazebo.png" alt="Gazebo world"><figcaption>Figure 2. The world in Gazebo: greenhouse (left) and depot (right), joined by a door.</figcaption></figure>
+</div>
+<p><b>Robot.</b> SeraBot has two driven wheels at the rear and a passive caster at the front. The chassis is 0.45 × 0.30 m, and the wheels widen the robot to 0.52 m. The 2D LiDAR scans 360° with 360 rays at 10 Hz, from 0.25 to 8 m, in a plane 0.18 m above the ground. Gazebo's <code>DiffDrive</code> system moves the robot and publishes the wheel odometry.</p>
+<p><b>World.</b> A single room is not enough for this project, so we extended the midterm greenhouse:</p>
+<ul>
+<li><b>Greenhouse, 10 × 6 m:</b> three plant beds form parallel corridors, 1.25 m wide in the middle and 1.0 m wide along the walls. Five pots stand in the way. Beside three of them only 0.90 m is free.</li>
+<li><b>Depot, 4.5 × 6 m:</b> a second room behind a 1.2 m wide door, with a partition wall, a shelf, a crate, a workbench, a pallet and a water tank.</li>
+</ul>
+<p>The depot is asymmetric on purpose. The greenhouse alone looks almost the same after a 180° turn, which can mislead the localization.</p>
+
+<h3>2.2 Selected packages</h3>
+<table>
+<thead><tr><th style="width:15%">Step</th><th style="width:17%">Selected</th><th>Why</th><th style="width:38%">Alternatives we looked at</th></tr></thead>
+<tr><td>Mapping</td><td><code>slam_toolbox</code></td><td>Made for a 2D LiDAR with odometry. The map can be saved directly as <code>.pgm</code> and <code>.yaml</code>.</td><td>Cartographer: only its message package is available for Lyrical. <code>rtabmap_slam</code>: aimed at cameras and 3D.</td></tr>
+<tr><td>Localization</td><td><code>nav2_amcl</code></td><td>Part of Nav2. Its particle cloud can be shown in RViz, which suits the wrong-pose test.</td><td><code>slam_toolbox</code> localization mode: no particle cloud. <code>mrpt_pf_localization</code>: a separate particle filter package.</td></tr>
+<tr><td>Global planner</td><td>Nav2 NavFn</td><td>Simple and fast. Enough for a robot that can turn in place.</td><td>Nav2 Smac planner.</td></tr>
+<tr><td>Local planner</td><td>Nav2 MPPI</td><td>Drives around obstacles instead of only following the path.</td><td>Regulated Pure Pursuit: stops at an obstacle. DWB: our backup if MPPI had been too slow, which was not needed.</td></tr>
+</table>
+
+<h3>2.3 Nodes and topics</h3>
+<figure><img src="diagram_navigation.svg" alt="Node and topic diagram of the navigation mode"><figcaption>Figure 3. Navigation mode. Blue nodes are the ones we configured or wrote. AMCL estimates the pose, NavFn plans the path and MPPI follows it. Every speed command passes the velocity smoother and the collision monitor before it reaches the robot. Nav2 also starts servers that we do not use (route, docking, following, waypoint and path smoothing); they are left out.</figcaption></figure>
+<figure><img src="diagram_mapping.svg" alt="Node and topic diagram of the mapping mode"><figcaption>Figure 4. Mapping mode. <code>slam_toolbox</code> replaces the map server, AMCL and Nav2. In this mode the robot can be driven with the keyboard; for the final map we used a script instead (Section 4.1).</figcaption></figure>
+
+<table>
+<caption style="text-align:left; font-size:8.9pt; color:#55534c; padding-bottom:3pt">Table 1. Topic names and message types.</caption>
+<thead><tr><th style="width:31%">Topic</th><th style="width:41%">Message type</th><th>Content</th></tr></thead>
+<tr><td colspan="3" style="background:#faf9f5; font-weight:600">Interface of the robot</td></tr>
+<tr><td><code>/scan</code></td><td><code>sensor_msgs/msg/LaserScan</code></td><td>LiDAR, 10 Hz, frame <code>lidar_link</code></td></tr>
+<tr><td><code>/odom</code></td><td><code>nav_msgs/msg/Odometry</code></td><td>Wheel odometry, 30 Hz</td></tr>
+<tr><td><code>/cmd_vel</code></td><td><code>geometry_msgs/msg/Twist</code></td><td>Speed command to the robot</td></tr>
+<tr><td><code>/tf</code>, <code>/tf_static</code></td><td><code>tf2_msgs/msg/TFMessage</code></td><td>Transforms (Section 2.4)</td></tr>
+<tr><td><code>/joint_states</code></td><td><code>sensor_msgs/msg/JointState</code></td><td>Wheel angles</td></tr>
+<tr><td><code>/imu</code></td><td><code>sensor_msgs/msg/Imu</code></td><td>IMU; not used by the navigation</td></tr>
+<tr><td><code>/clock</code></td><td><code>rosgraph_msgs/msg/Clock</code></td><td>Simulation time</td></tr>
+<tr><td colspan="3" style="background:#faf9f5; font-weight:600">SLAM, localization and navigation</td></tr>
+<tr><td><code>/map</code></td><td><code>nav_msgs/msg/OccupancyGrid</code></td><td>Map from <code>slam_toolbox</code> or the map server</td></tr>
+<tr><td><code>/initialpose</code></td><td><code>geometry_msgs/msg/PoseWithCovarianceStamped</code></td><td>Start pose for AMCL, from RViz</td></tr>
+<tr><td><code>/particle_cloud</code></td><td><code>nav2_msgs/msg/ParticleCloud</code></td><td>AMCL particles</td></tr>
+<tr><td><code>/plan</code></td><td><code>nav_msgs/msg/Path</code></td><td>Global plan</td></tr>
+<tr><td><code>/controller_server/optimal_path</code></td><td><code>nav_msgs/msg/Path</code></td><td>Local plan of MPPI</td></tr>
+<tr><td><code>/global_costmap/costmap</code>, <code>/local_costmap/costmap</code></td><td><code>nav_msgs/msg/OccupancyGrid</code></td><td>Costmaps</td></tr>
+<tr><td><code>/cmd_vel_nav</code>, <code>/cmd_vel_smoothed</code></td><td><code>geometry_msgs/msg/Twist</code></td><td>Speed commands inside Nav2</td></tr>
+</table>
+
+<h3>2.4 TF frames</h3>
+<figure><img src="diagram_tf.svg" alt="TF frames"><figcaption>Figure 5. TF frames and who publishes them.</figcaption></figure>
+<figure><img class="frame" src="tf_tree.png" alt="rqt_tf_tree screenshot" style="width:84%"><figcaption>Figure 6. The TF tree in <code>rqt_tf_tree</code>, navigation mode. The chain from <code>map</code> to the sensor frames is complete. The tool shows every broadcaster as <code>default_authority</code>; Figure 5 names the real ones.</figcaption></figure>
+<p>All nodes use simulation time. Both launch files set <code>use_sim_time: true</code> for everything they start. We checked the running navigation mode: every node that offers its parameters reported <code>true</code>, and the internal helper nodes without a parameter service also listen to <code>/clock</code>.</p>
+
+<h2>3. Configuration</h2>
+<p>We started from the default files of Nav2 and <code>slam_toolbox</code>. The tables list the important values we changed; in the parameter files each of them has a comment with the reason. “Default” is the value in the installed version.</p>
+
+<h3>3.1 Adapting Nav2 to our own robot</h3>
+<p>The Nav2 defaults assume a small round robot that turns around its centre. SeraBot is different in five ways (Figure 7).</p>
+<ul>
+<li><b>The rotation centre is at the rear.</b> <code>base_link</code> lies on the wheel axle. The body reaches 0.35 m to the front but only 0.11 m to the back. The default circle of 0.22 m would leave 0.13 m of the front unprotected. We use a rectangular footprint, x from −0.11 to 0.35 m and y ±0.26 m, in both costmaps.</li>
+<li><b>The planner must check the whole rectangle.</b> By default MPPI checks only the cost at the robot's centre, and the inner circle of our footprint has a radius of just 0.11 m. We turned on <code>consider_footprint</code>, so every candidate path is checked with the real shape.</li>
+<li><b>The front corners swing out.</b> They are 0.44 m away from the rotation centre. In the 0.90 m passages the robot has 0.19 m of space on each side. We therefore reduced the maximum speeds to 0.3 m/s and 1.0 rad/s.</li>
+<li><b>The drive has its own acceleration limits.</b> The <code>DiffDrive</code> system allows 1.0 m/s² and 3.0 rad/s². Nav2 assumed 3.0 m/s² and 3.5 rad/s², so it planned stops that the robot cannot make. We use the limits of the robot in MPPI, the velocity smoother and the recovery behaviors. The robot model itself also needed a correction (Section 5, problem 6).</li>
+<li><b>The sensor sees one height, and not directly behind.</b> A flat scan does not need the default 3D voxel layer, so the local costmap uses the 2D obstacle layer. The camera mast blocks the view straight back, so reversing is limited to 0.15 m/s.</li>
+</ul>
+<figure><img src="diagram_footprint.svg" alt="Footprint of SeraBot" style="width:80%"><figcaption>Figure 7. SeraBot from above, to scale. <code>base_link</code> is the point the robot turns around.</figcaption></figure>
+
+<h3>3.2 SLAM (<code>slam.yaml</code>)</h3>
+<table>
+<thead><tr><th style="width:30%">Parameter</th><th style="width:15%">Default</th><th style="width:15%">Ours</th><th>Reason</th></tr></thead>
+<tr><td><code>loop_search_space_dimension</code></td><td>8.0 m</td><td>1.0 m</td><td>The corridors look alike and are 1.6 to 1.75 m apart. With 3.0 m a loop was closed with the wrong corridor (Section 5, problem 3). The default searches even wider; we did not test it.</td></tr>
+<tr><td><code>minimum_travel_distance</code>, <code>minimum_travel_heading</code></td><td class="n">0.5 m, 0.5 rad</td><td class="n">0.3 m, 0.3 rad</td><td>In narrow passages scans are needed more often to see behind beds, pots and door posts.</td></tr>
+<tr><td><code>min_laser_range</code>, <code>max_laser_range</code></td><td class="n">0, 20 m</td><td class="n">0.25, 8 m</td><td>Limits of our LiDAR.</td></tr>
+<tr><td><code>map_update_interval</code></td><td>5.0 s</td><td>2.0 s</td><td>The map in RViz follows the robot more closely.</td></tr>
+</table>
+
+<h3>3.3 Localization (<code>nav2.yaml</code>, <code>amcl</code>)</h3>
+<table>
+<thead><tr><th style="width:30%">Parameter</th><th style="width:15%">Default</th><th style="width:15%">Ours</th><th>Reason</th></tr></thead>
+<tr><td><code>alpha2</code>, <code>alpha3</code></td><td>0.2</td><td>0.05</td><td>Expected odometry noise while driving. The default was too high for our odometry, and the estimate lagged behind in the corridors (Section 5, problem 4).</td></tr>
+<tr><td><code>laser_min_range</code>, <code>laser_max_range</code></td><td class="n">−1, 100 m</td><td class="n">0.25, 8 m</td><td>Limits of our LiDAR.</td></tr>
+<tr><td><code>set_initial_pose</code></td><td>not set</td><td class="n">true, (0, 0, 0)</td><td>The map origin is the start point of the robot, so AMCL starts at the correct pose.</td></tr>
+</table>
+
+<h3>3.4 Costmaps</h3>
+<table>
+<thead><tr><th style="width:30%">Parameter</th><th style="width:15%">Default</th><th style="width:17%">Ours</th><th>Reason</th></tr></thead>
+<tr><td><code>robot_radius</code> → <code>footprint</code></td><td>0.22 m circle</td><td>0.46 × 0.52 m rectangle</td><td>Section 3.1. Same in both costmaps.</td></tr>
+<tr><td>Obstacle layer (local)</td><td><code>voxel_layer</code></td><td><code>obstacle_layer</code></td><td>The LiDAR measures a single height.</td></tr>
+<tr><td><code>inflation_radius</code>, <code>cost_scaling_factor</code></td><td>0.70 m, 3.0</td><td>kept</td><td>We compared 11 settings with the planner method of NavFn, outside the simulation. None of them closed a passage. 0.70 m also covers half of a 1.25 m corridor, which keeps the path in the middle.</td></tr>
+</table>
+
+<h3>3.5 Local planner, speed limits and goal tolerance</h3>
+<table>
+<thead><tr><th style="width:30%">Parameter</th><th style="width:16%">Default</th><th style="width:17%">Ours</th><th>Reason</th></tr></thead>
+<tr><td>MPPI <code>vx_max</code>, <code>vx_min</code></td><td class="n">0.5, −0.35 m/s</td><td class="n">0.3, −0.15 m/s</td><td>Little space in the passages; no view straight behind.</td></tr>
+<tr><td>MPPI <code>wz_max</code></td><td>1.9 rad/s</td><td>1.0 rad/s</td><td>The front corners swing out by 0.44 m.</td></tr>
+<tr><td>MPPI <code>ax_max</code>, <code>ax_min</code>, <code>az_max</code></td><td>±3.0 m/s²,<br>3.5 rad/s²</td><td>±1.0 m/s²,<br>3.0 rad/s²</td><td>Limits of the drive.</td></tr>
+<tr><td>MPPI <code>consider_footprint</code></td><td>false</td><td>true</td><td>Checks the real shape; set in <code>CostCritic</code> and <code>TrajectoryValidator</code>.</td></tr>
+<tr><td><code>velocity_smoother</code> speeds</td><td>±0.5 m/s,<br>±2.0 rad/s</td><td>0.3, −0.15 m/s,<br>±1.0 rad/s</td><td>Same limits as MPPI, so the two do not work against each other. Its acceleration limits were changed in the same way.</td></tr>
+<tr><td><code>behavior_server</code> accelerations</td><td>±2.5 m/s²,<br>3.2 rad/s²</td><td>±1.0 m/s²,<br>3.0 rad/s²</td><td>Limits of the drive, for the recovery behaviors.</td></tr>
+<tr><td><code>xy_goal_tolerance</code></td><td>0.25 m</td><td>0.15 m</td><td>With 0.25 m the robot stopped up to 0.29 m away from the goal.</td></tr>
+<tr><td><code>GoalAngleCritic</code> <code>threshold_to_consider</code></td><td>0.5 m</td><td>0.15 m</td><td>The robot first reaches the point and then turns (Section 5, problem 5).</td></tr>
+<tr><td><code>enable_stamped_cmd_vel</code></td><td>true</td><td>false</td><td>The bridge to Gazebo expects <code>Twist</code> (Section 5, problem 2).</td></tr>
+<tr><td><code>default_server_timeout</code></td><td>20 ms</td><td>500 ms</td><td>Too short for a busy computer (Section 5, problem 7).</td></tr>
+</table>
+
+<h2>4. Results</h2>
+<p>Errors are the difference between the estimated or requested pose and the true pose in Gazebo. Clearance is the smallest distance between the footprint and any obstacle, also from the true pose. Times are in simulation time. The test runs used Gazebo without its window, except the third obstacle run, which had the Gazebo and RViz windows open.</p>
+<p>The screenshots are cropped to the map area of RViz. They show single runs recorded before the last correction of the robot model (Section 5, problem 6), so an error in a caption belongs to that picture. The tables in this section contain the final measurements.</p>
+
+<h3>4.1 Mapping</h3>
+<p>For the final map, a script drove the robot through 45 waypoints, along every corridor and through both parts of the depot. To steer the robot, the script used the true position from Gazebo. SLAM did not use this position; it worked only with the scan and the wheel odometry. The script is not in the repository.</p>
+<p>The tour was 58 m long and took 213 s of simulation time. The wheel odometry drifted by about 0.4 m and 8 to 10° on the way; the robot model had not been corrected yet (Section 5, problem 6). SLAM corrected this drift: its position error was 0.034 m on average and at most 0.06 m.</p>
+<p>Figures 8 to 11 show a later repetition of the same route (error 0.021 m on average, at most 0.04 m), not the tour that produced the saved map. The blue line is the pose graph of <code>slam_toolbox</code>, and the red points are the current scan.</p>
+<div class="grid">
+<figure><div class="crop map"><img src="mapping_during_1.png" alt="Mapping, first corridor"></div><figcaption>Figure 8. During mapping: the first corridor is done and the robot sees the depot through the door.</figcaption></figure>
+<figure><div class="crop map"><img src="mapping_during_2.png" alt="Mapping, depot"></div><figcaption>Figure 9. The robot has driven around the crate and enters the south part of the depot.</figcaption></figure>
+<figure><div class="crop map"><img src="mapping_during_3.png" alt="Mapping, south corridor"></div><figcaption>Figure 10. Back in the greenhouse, along the south wall. Grey areas are still unknown.</figcaption></figure>
+<figure><div class="crop map"><img src="mapping_after.png" alt="Mapping finished"></div><figcaption>Figure 11. After mapping: all corridors are closed loops and only the inside of objects is unknown.</figcaption></figure>
+</div>
+<div class="grid" style="grid-template-columns: 1.25fr 1fr; align-items: center;">
+<figure><img class="frame" src="mapping_saved_map.png" alt="Saved map"><figcaption>Figure 12. The saved map <code>greenhouse.pgm</code>, 294 × 124 cells <span style="white-space:nowrap">(14.7 × 6.2 m)</span>.</figcaption></figure>
+<p>We compared this saved map with the dimensions of the world. A cell is 0.05 m wide. The 3076 occupied cells are on average 0.031 m away from the real surface of a wall or object, and at most 0.115 m. The average error is smaller than one cell.</p>
+</div>
+
+<h3>4.2 Localization with the correct start pose</h3>
+<p>The system was restarted with the saved map and without SLAM. AMCL normally starts with all particles in one point, because the start pose is known. For the pictures we sent the same pose with the uncertainty of the RViz tool <b>2D Pose Estimate</b>, which spreads the particles.</p>
+<div class="grid" style="width:90%">
+<figure><img src="localization_start.png" alt="Particles at the start"><figcaption>Figure 13. Start: the particles (black arrows) are spread around the robot; spread 0.63 m.</figcaption></figure>
+<figure><img src="localization_converged.png" alt="Particles after driving"><figcaption>Figure 14. After two turns and a 2.5 m drive: spread 0.18 m, error 0.011 m. The scan (red) lies on the walls.</figcaption></figure>
+</div>
+<p>Then the robot drove to the three goals H1, H2 and H3 of Section 4.4, three times, while we recorded the AMCL error. These are the same three rounds as in Section 4.4, so the two tables describe 9 goal runs together, not 18.</p>
+<table>
+<thead><tr><th>Round</th><th>Goals reached</th><th>AMCL error at H1 / H2 / H3</th><th>Largest error in the round</th></tr></thead>
+<tr><td>1</td><td>3 of 3</td><td>0.037 / 0.099 / 0.072 m</td><td>0.099 m</td></tr>
+<tr><td>2</td><td>3 of 3</td><td>0.032 / 0.097 / 0.054 m</td><td>0.139 m</td></tr>
+<tr><td>3</td><td>3 of 3</td><td>0.042 / 0.081 / 0.080 m</td><td>0.118 m</td></tr>
+</table>
+
+<h3>4.3 Localization with a wrong start pose</h3>
+<p>We gave AMCL two wrong poses: (a) a small error of 0.5 m and 20°, and (b) the neighbouring corridor, 1.75 m away. The robot then turned 360°, drove 1.2 m and turned 360° again. No goals were sent while the estimate was wrong. We call the estimate converged when its error stays below 0.20 m and 5°.</p>
+<div class="grid" style="width:90%">
+<figure><img src="wrong_pose_start.png" alt="Small pose error, start"><figcaption>Figure 15. Test (a), start: the estimate is 0.48 m and 20° wrong. The scan does not fit the walls.</figcaption></figure>
+<figure><img src="wrong_pose_converged.png" alt="Small pose error, converged"><figcaption>Figure 16. Test (a), after the motion: the error is 0.055 m and the scan fits the walls.</figcaption></figure>
+</div>
+<figure style="display:grid; grid-template-columns: 0.48fr 0.52fr; gap: 10pt; align-items: center"><img src="wrong_corridor.png" alt="Wrong corridor"><figcaption>Figure 17. Test (b), after the motion: the particles are close together but in the wrong corridor, 1.74 m from the true position. The beds fit, but the pot seen by the scan (red arc in front of the robot) is not where the map has one.</figcaption></figure>
+<table>
+<thead><tr><th style="width:44%">Test</th><th style="width:12%">Converged</th><th style="width:17%">Time</th><th>Final error</th></tr></thead>
+<tr><td>(a) Small error, 0.5 m and 20°</td><td>3 of 3</td><td>4.3 / 4.3 / 4.3 s</td><td>0.073 / 0.114 / 0.048 m</td></tr>
+<tr><td>(b) Wrong corridor</td><td>0 of 3</td><td>–</td><td>1.770 / 1.752 / 1.752 m</td></tr>
+<tr><td>Recovery 1: correct pose given again</td><td>3 of 3</td><td>at once</td><td>0.048 / 0.071 / 0.072 m</td></tr>
+<tr><td>Recovery 2: global localization, two turns on the spot in the corridor</td><td>1 of 6</td><td>4.1 s</td><td>0.052 m; others 0.84–2.34 m</td></tr>
+<tr><td>Recovery 3: as Recovery 2, then driving to the depot and one more turn</td><td>1 of 3</td><td>4.1 s</td><td>0.032 / 13.756 / 0.619 m</td></tr>
+<tr><td>Recovery 4: global localization and two turns, robot already at the depot entrance</td><td>3 of 3</td><td>5.7 / 3.3 / 7.7 s</td><td>0.031 / 0.025 / 0.036 m</td></tr>
+</table>
+<p>The converged trial of Recovery 3 is also the one of Recovery 2: it found the pose while turning, before the drive. In two trials of Recovery 1 a safety stop of our test script ended the turn after 2 s. Three other depot drives are not counted, because the route in our test script was too close to a plant bed and two of them were cut short.</p>
+<ul>
+<li><b>Small error:</b> AMCL corrects itself. The true pose lies inside the particle cloud, so the particles that fit the scan win as soon as the robot moves.</li>
+<li><b>Wrong corridor:</b> AMCL does not correct itself. No particle is near the true pose, and the wrong corridor explains most of the scan. A small particle cloud therefore does not prove that the pose is right. The scan must also fit the walls and pots in RViz.</li>
+<li><b>Recovery:</b> the only reliable way is to give the correct pose again with 2D Pose Estimate. The service <code>/reinitialize_global_localization</code> spreads the particles at random over the whole map, so the result changes from trial to trial. Turning in the corridor rarely found the pose. Driving on to the depot worked in 1 of 3 trials, although the same route had worked in 3 of 3 before the last correction of the robot model. At the depot entrance it worked in 3 of 3 trials, and in 2 of 3 before that correction, but a lost robot first has to get there.</li>
+</ul>
+
+<h3>4.4 Three goals in sequence</h3>
+<p>The script <code>send_goals.py</code> sends the goals of <code>goals.yaml</code> one after another. It stops if a goal fails. Two of the goals are in the second room.</p>
+<table class="fit">
+<thead><tr><th>Goal</th><th>x, y, heading in the map</th><th>Place</th></tr></thead>
+<tr><td>H1</td><td>10.0 m, −0.375 m, 0°</td><td>Depot, behind the door</td></tr>
+<tr><td>H2</td><td>11.3 m, −2.425 m, 0°</td><td>South part of the depot, behind the partition</td></tr>
+<tr><td>H3</td><td>0.0 m, −1.75 m, 90°</td><td>West end of the greenhouse</td></tr>
+</table>
+<p class="lead">We drove the sequence three times (the rounds of Section 4.2). The ranges cover all rounds:</p>
+<table>
+<thead><tr><th>Goal</th><th>Reached</th><th>Time</th><th>Position error</th><th>Largest heading error</th><th>Recoveries</th><th>Smallest clearance</th></tr></thead>
+<tr><td>H1</td><td>3 of 3</td><td>34.6–40.1 s</td><td>0.100–0.116 m</td><td>5.6°</td><td>0</td><td>0.146 m (pot)</td></tr>
+<tr><td>H2</td><td>3 of 3</td><td>13.1–13.6 s</td><td>0.072–0.083 m</td><td>12.4°</td><td>0</td><td>0.465 m (pallet)</td></tr>
+<tr><td>H3</td><td>3 of 3</td><td>52.3–52.8 s</td><td>0.063–0.071 m</td><td>12.6°</td><td>0</td><td>0.132 m (pot)</td></tr>
+</table>
+<p>In Figures 18 to 20 the global plan is green and the local plan of MPPI is orange. The pale colours are the global costmap, and the darker square around the robot is the local costmap.</p>
+<figure><img src="goal_1.png" alt="Driving to H1" style="width:66%"><figcaption>Figure 18. To H1: the robot leaves the first corridor and heads for the door.</figcaption></figure>
+<figure><img src="goal_2.png" alt="Driving to H2" style="width:66%"><figcaption>Figure 19. To H2: the plan goes around the end of the partition wall.</figcaption></figure>
+<figure><img src="goal_3.png" alt="Driving to H3" style="width:66%"><figcaption>Figure 20. To H3: the plan returns through another corridor and passes two pots.</figcaption></figure>
+
+<h3>4.5 Avoiding an obstacle that is not in the map</h3>
+<p>After the map was saved, we added a crate of 0.4 × 0.4 × 0.5 m to the running world with <code>spawn_obstacle.launch.py</code>. It stands between the first corridor and the depot door, directly on the way to H1. The scan puts the crate into the costmaps, MPPI steers around it, and NavFn updates the global plan.</p>
+<p class="lead">We made three runs with all three goals:</p>
+<table>
+<thead><tr><th style="width:32%">Run</th><th>Goals reached</th><th>Recoveries</th><th>Smallest distance to the crate</th><th style="width:29%">Smallest clearance overall</th></tr></thead>
+<tr><td>1, without windows</td><td>3 of 3</td><td>0</td><td>0.125 m</td><td>0.121 m (wall beside the door)</td></tr>
+<tr><td>2, without windows</td><td>3 of 3</td><td>0</td><td>0.177 m</td><td>0.134 m (pot)</td></tr>
+<tr><td>3, Gazebo and RViz windows open</td><td>3 of 3</td><td>0</td><td>0.120 m</td><td>0.120 m (crate)</td></tr>
+</table>
+<figure><div class="crop nav" style="width:60%"><img src="obstacle_before.png" alt="Crate added"></div><figcaption>Figure 21. Before the start: the LiDAR already sees the crate (three red points in front of the door), but the costmaps do not contain it yet.</figcaption></figure>
+<div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+<figure><div class="crop near"><img src="obstacle_detected.png" alt="Crate detected"></div><figcaption>Figure 22. Close to the crate: it is now in the local costmap (blue and red area), and the global plan leads around its north side.</figcaption></figure>
+<figure><div class="crop near"><img src="obstacle_avoiding.png" alt="Driving around the crate"></div><figcaption>Figure 23. The robot passes on the south side instead, and the global plan has been updated.</figcaption></figure>
+<figure><div class="crop near"><img src="obstacle_passed.png" alt="Crate passed"></div><figcaption>Figure 24. The crate is behind the robot, which now turns to the door.</figcaption></figure>
+</div>
+
+<h2>5. Problems and solutions</h2>
+<p><b>1. Lost messages in a single process.</b> Nav2 normally runs all its nodes in one container process. In our setup this container reported 1231 dropped <code>/odom</code> and <code>/scan</code> messages within 53 seconds. We start each node in its own process (<code>use_composition: False</code>). The same check then showed no dropped message.</p>
+<p><b>2. Two types of speed message.</b> Nav2 1.5.4 publishes <code>TwistStamped</code> by default, but our Gazebo bridge and the keyboard node use <code>Twist</code>. With different types on one topic the robot would not receive the commands. We set <code>enable_stamped_cmd_vel: false</code> in all six Nav2 servers that handle speed commands.</p>
+<p><b>3. SLAM closed a loop with the wrong corridor.</b> The parallel corridors look alike. With <code>loop_search_space_dimension</code> at 3.0 m, <code>slam_toolbox</code> searched 1.5 m to each side for a known place. It matched the neighbouring corridor, and the pose jumped by 1.33 m. Before the jump the pose had been correct within 0.1 m, so a search of 0.5 m to each side is enough. With 1.0 m the final map was built without such a jump. We did not test the default of 8.0 m.</p>
+<p><b>4. AMCL lagged behind.</b> In the corridors the estimate stayed about 0.2 m behind the robot, because the scan hardly shows the position along a corridor. The default noise values spread the particles too much. We replayed one recording of 71 m with ten settings. With <code>alpha2</code> and <code>alpha3</code> at 0.05 the mean error at the corridor goal fell from 0.206 to 0.060 m. Even lower values were better with good odometry, but clearly worse when we added odometry errors.</p>
+<p><b>5. The robot got stuck beside the goal.</b> After we lowered the goal tolerance to 0.15 m, the robot failed to reach H3. It started turning to the goal heading while it was still 0.5 m away. It ended with the right heading but 0.17 m beside the goal, and a differential-drive robot cannot move sideways. Now the heading counts only within the last 0.15 m, so the robot first reaches the point and then turns.</p>
+<p><b>6. A missing acceleration limit in our robot model.</b> On three 37 m tours with many turns the odometry drifted by 0.42, 0.72 and 1.11 m, but hardly at all when Nav2 drove smoothly. The error appeared only when the robot braked a left turn or started a right turn. The cause was in the midterm model: we had set the maximum accelerations of <code>DiffDrive</code> but not the minimum ones, and Gazebo treats a missing minimum as “no limit”. Braking and right turns were instant, and the wheels slipped. We added the minimum limits and compared:</p>
+<ul>
+<li><b>Turning:</b> four counterclockwise turns on the spot at 1.0 rad/s, each 1.5 s long with an abrupt stop. The total odometry error of the four turns was 92.8° and 92.2° in two trials, and 0° in both trials with the limits.</li>
+<li><b>Driving:</b> forward and backward at 0.5 m/s. The error fell from 0.16 m to 0.</li>
+<li><b>Tours:</b> on the same three 37 m tours the error never exceeded 0.002 m.</li>
+</ul>
+<p class="lead"><b>7. A 20 ms timeout.</b> Nav2 waits only 20 ms for the planner and the controller to confirm a new goal. On the slower of our two computers, a virtual machine, the answer often came too late. This counted as a failure and caused recoveries and aborted goals (error 107); the other computer had none. With 500 ms the problem was gone. The table shows the obstacle test on the slow computer. In the runs with 500 ms the robot stayed at least 0.145 m away from the crate.</p>
+<table>
+<thead><tr><th>Timeout</th><th>RViz</th><th>Run</th><th>Goals reached</th><th>Recoveries</th></tr></thead>
+<tr><td>20 ms</td><td>closed</td><td>1 run</td><td>3 of 3</td><td>6</td></tr>
+<tr><td>20 ms</td><td>open</td><td>1st run</td><td>0 of 3</td><td>3</td></tr>
+<tr><td>20 ms</td><td>open</td><td>2nd run</td><td>2 of 3</td><td>5</td></tr>
+<tr><td>500 ms</td><td>open</td><td>2 runs</td><td>6 of 6</td><td>0</td></tr>
+</table>
+<p><b>8. Saving the map timed out.</b> By default <code>map_saver_cli</code> waits 2 s for the map. This was too short on the slow computer, so we saved the map with <code>save_map_timeout:=20.0</code>.</p>
+
+<h2>6. Limitations</h2>
+<ul>
+<li><b>Similar corridors.</b> If the start pose is in the wrong corridor, AMCL settles there and does not notice the error. A person has to compare the scan with the map and give the correct pose. Global localization is not a reliable way out, because it often failed in our tests (Section 4.3).</li>
+<li><b>Simulation speed.</b> The simulation runs slower than real time. While the robot was driving in the full world, we measured 0.41 times real time with the Gazebo and RViz windows open and 0.66 without windows.</li>
+<li><b>Heading at the goal.</b> The robot stops as soon as its heading is within the tolerance of 0.25 rad (14°), which we kept at the default. The largest heading error in all runs was 12.7°.</li>
+<li><b>Contact breaks the odometry.</b> If the robot pushes against a wall, its wheels slip. In one test, 8 s against a wall shifted the odometry by 1.17 m. We measured this before the correction of the acceleration limits and did not repeat it. The navigation avoids contact, but a person driving with the keyboard can cause it.</li>
+<li><b>Start of Nav2.</b> In one of seven starts during the final tests, Nav2 got stuck while starting: the reply of the map server was lost, and the other nodes were never activated. After a restart it worked. We did not build a permanent fix.</li>
+<li><b>Tested obstacles.</b> We tested a crate that does not move, at one place. Moving obstacles were not tested.</li>
+</ul>
+
+<div class="keep">
+<h2>7. Contribution table</h2>
+<table>
+<thead><tr><th style="width:22%">Area</th><th>Ahmet Anıl Çay</th><th>Enes Çelik</th></tr></thead>
+<tr><td>World</td><td>Depot with door, partition wall and furniture; model of the obstacle crate and its launch file</td><td>Shared simulation launch file, taken over from the midterm project</td></tr>
+<tr><td>Robot</td><td>Cause of the odometry drift and its correction</td><td>Measurement of the drift on the 37 m tours, before and after the correction</td></tr>
+<tr><td>Mapping</td><td>SLAM parameters, <code>mapping.launch.py</code>, RViz view, final map and its comparison with the dimensions of the world</td><td>–</td></tr>
+<tr><td>Localization</td><td>–</td><td><code>navigation.launch.py</code>, AMCL tuning, tests with correct and wrong start poses</td></tr>
+<tr><td>Navigation</td><td>Cause of the recoveries and its correction (server timeout)</td><td>Nav2 parameters for our robot, RViz view, <code>send_goals.py</code>, goal poses, three-goal test</td></tr>
+<tr><td>Obstacle test</td><td>Test and screenshots</td><td>Repeated test with measured distances</td></tr>
+<tr><td>TF and environment</td><td>TF tree check; Nav2, <code>slam_toolbox</code> and <code>rqt_tf_tree</code> in the Docker image</td><td>Repository setup, README</td></tr>
+<tr><td>Report</td><td>Review and corrections of the world, mapping, TF and obstacle sections</td><td>Draft of the report, diagrams</td></tr>
+</table>
+<p>The commit history of the repository shows the work of each member.</p>
+</div>
+</body>
+</html>

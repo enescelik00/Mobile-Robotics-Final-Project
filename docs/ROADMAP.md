@@ -120,7 +120,7 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - Kasalı 3 koşu (biri Gazebo + RViz pencereleri açık): 9/9 hedef, kurtarma 0, kasaya en küçük mesafe 0.120 m, varış açısı hatası en çok 12.7°
   - T2a 3/3 (4.3 s), T2b 0/3. Doğru pozu yeniden vermek 3/3. Global konumlamadan sonra depoya sürmek bu kez 1/3 (E6'da 4/4): güvenilir değil. Koridorda yalnız dönüş 1/6
   - Pencereler açıkken gerçek zaman oranı 0.41
-  - Açık konu: 6 açılışın 1'inde Nav2 active olmadı (`map_server` cevabı kayboldu); kapatıp yeniden açınca düzeldi. Demoda aynısı yapılır
+  - Açık konu: 7 açılışın 1'inde Nav2 active olmadı (`map_server` cevabı kayboldu); kapatıp yeniden açınca düzeldi. Demoda aynısı yapılır
 - [ ] **Ortak:** kod dondurma, **26 Aralık gece**
 
 ### Aşama 3: Rapor ve video (27 Aralık)

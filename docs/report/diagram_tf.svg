@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 280" width="1140" height="280" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0.6 8 4 0 7.4z" fill="#8d8b82"/></marker></defs>
+<rect width="1140" height="280" fill="#fff"/>
+<rect x="10" y="112" width="80" height="44" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="50.0" y="139.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">map</text>
+<rect x="210" y="112" width="80" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="250.0" y="139.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">odom</text>
+<rect x="395" y="112" width="145" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="467.5" y="139.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">base_footprint</text>
+<rect x="620" y="112" width="110" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="675.0" y="139.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">base_link</text>
+<path d="M90 134 L210 134" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M290 134 L395 134" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M540 134 L620 134" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="150" y="104" text-anchor="middle" font-size="15" fill="#66655f">AMCL or</text>
+<text x="150" y="122" text-anchor="middle" font-size="15" fill="#66655f">slam_toolbox</text>
+<text x="342" y="104" text-anchor="middle" font-size="15" fill="#66655f">Gazebo</text>
+<text x="342" y="122" text-anchor="middle" font-size="15" fill="#66655f">DiffDrive</text>
+<text x="580" y="122" text-anchor="middle" font-size="15" fill="#66655f">fixed</text>
+<path d="M730 134 L760 134 L760 32 L795 32" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="795" y="12" width="335" height="44" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="962.5" y="30.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">lidar_link</text>
+<text x="962.5" y="47.5" text-anchor="middle" font-size="14.5" fill="#66655f">fixed</text>
+<path d="M730 134 L760 134 L760 85 L795 85" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="795" y="65" width="335" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="962.5" y="83.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">imu_link</text>
+<text x="962.5" y="100.5" text-anchor="middle" font-size="14.5" fill="#66655f">fixed</text>
+<path d="M730 134 L760 134 L760 138 L795 138" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="795" y="118" width="335" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="962.5" y="136.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">left / right_wheel_link</text>
+<text x="962.5" y="153.5" text-anchor="middle" font-size="14.5" fill="#66655f">from /joint_states</text>
+<path d="M730 134 L760 134 L760 191 L795 191" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="795" y="171" width="335" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="962.5" y="189.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">caster_link</text>
+<text x="962.5" y="206.5" text-anchor="middle" font-size="14.5" fill="#66655f">fixed</text>
+<path d="M730 134 L760 134 L760 244 L795 244" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="795" y="224" width="335" height="44" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="962.5" y="242.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">camera_mast_link</text>
+<text x="962.5" y="259.5" text-anchor="middle" font-size="14.5" fill="#66655f">fixed; then camera_link, camera_optical_link</text>
+<text x="10" y="245" text-anchor="start" font-size="15" fill="#66655f">All frames after base_footprint are published by robot_state_publisher.</text>
+</svg>

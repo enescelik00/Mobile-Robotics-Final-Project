@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 610" width="1150" height="610" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0.6 8 4 0 7.4z" fill="#8d8b82"/></marker></defs>
+<rect width="1150" height="610" fill="#fff"/>
+<rect x="20" y="20" width="370" height="84" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="205.0" y="50.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">RViz</text>
+<text x="205.0" y="67.0" text-anchor="middle" font-size="14.5" fill="#66655f">shows map, scan, particle cloud, global and</text>
+<text x="205.0" y="84.0" text-anchor="middle" font-size="14.5" fill="#66655f">local plan, costmaps, footprint</text>
+<rect x="20" y="240" width="150" height="90" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="95.0" y="273.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">Gazebo</text>
+<text x="95.0" y="290.0" text-anchor="middle" font-size="14.5" fill="#66655f">world + SeraBot</text>
+<text x="95.0" y="307.0" text-anchor="middle" font-size="14.5" fill="#66655f">DiffDrive, LiDAR</text>
+<rect x="255" y="240" width="150" height="90" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="330.0" y="281.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">ros_gz_bridge</text>
+<text x="330.0" y="298.5" text-anchor="middle" font-size="14.5" fill="#66655f">3 bridge nodes</text>
+<rect x="20" y="415" width="205" height="66" rx="7" fill="#fff" stroke="#8d8b82" stroke-width="1.2"/>
+<text x="122.5" y="444.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">robot_state_publisher</text>
+<text x="122.5" y="461.5" text-anchor="middle" font-size="14.5" fill="#66655f">robot model, fixed TF</text>
+<rect x="500" y="118" width="170" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="585.0" y="141.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">map_server</text>
+<text x="585.0" y="158.5" text-anchor="middle" font-size="14.5" fill="#66655f">saved map</text>
+<rect x="500" y="212" width="170" height="70" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="585.0" y="235.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">amcl</text>
+<text x="585.0" y="252.0" text-anchor="middle" font-size="14.5" fill="#66655f">localization</text>
+<text x="585.0" y="269.0" text-anchor="middle" font-size="14.5" fill="#66655f">TF map → odom</text>
+<rect x="540" y="20" width="150" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="615.0" y="43.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">send_goals.py</text>
+<text x="615.0" y="60.5" text-anchor="middle" font-size="14.5" fill="#66655f">our script</text>
+<rect x="800" y="20" width="200" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="900.0" y="43.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">bt_navigator</text>
+<text x="900.0" y="60.5" text-anchor="middle" font-size="14.5" fill="#66655f">behavior tree</text>
+<rect x="800" y="130" width="200" height="72" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="900.0" y="154.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">planner_server</text>
+<text x="900.0" y="171.0" text-anchor="middle" font-size="14.5" fill="#66655f">NavFn global planner</text>
+<text x="900.0" y="188.0" text-anchor="middle" font-size="14.5" fill="#66655f">+ global costmap</text>
+<rect x="800" y="268" width="200" height="72" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="900.0" y="292.0" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">controller_server</text>
+<text x="900.0" y="309.0" text-anchor="middle" font-size="14.5" fill="#66655f">MPPI local planner</text>
+<text x="900.0" y="326.0" text-anchor="middle" font-size="14.5" fill="#66655f">+ local costmap</text>
+<rect x="850" y="398" width="150" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="925.0" y="421.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">behavior_server</text>
+<text x="925.0" y="438.5" text-anchor="middle" font-size="14.5" fill="#66655f">recoveries</text>
+<rect x="800" y="530" width="200" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="900.0" y="553.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">velocity_smoother</text>
+<text x="900.0" y="570.5" text-anchor="middle" font-size="14.5" fill="#66655f">speed, acceleration limits</text>
+<rect x="430" y="530" width="195" height="54" rx="7" fill="#e6eff9" stroke="#2a6fc9" stroke-width="1.6"/>
+<text x="527.5" y="553.5" text-anchor="middle" font-size="16.5" font-weight="600" fill="#1f1f1d">collision_monitor</text>
+<text x="527.5" y="570.5" text-anchor="middle" font-size="14.5" fill="#66655f">slows down before contact</text>
+<path d="M170 265 L255 265" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M255 305 L170 305" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="212" y="258" text-anchor="middle" font-size="15" fill="#66655f">sensors</text>
+<text x="212" y="322" text-anchor="middle" font-size="15" fill="#66655f">speed</text>
+<path d="M405 258 L500 258" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="412" y="251" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/scan</text>
+<path d="M405 310 L800 310" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="412" y="303" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/scan, /odom</text>
+<path d="M730 310 L730 185 L800 185" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="736" y="240" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/scan</text>
+<path d="M565 310 L565 530" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="572" y="425" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/scan</text>
+<path d="M390 80 L450 80 L450 230 L500 230" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="444" y="150" text-anchor="end" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/initialpose</text>
+<path d="M585 172 L585 212" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="592" y="197" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/map</text>
+<path d="M670 145 L800 145" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="700" y="138" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/map</text>
+<path d="M690 47 L800 47" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="745" y="40" text-anchor="middle" font-size="15" fill="#1f1f1d">goal</text>
+<path d="M900 74 L900 130" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="892" y="107" text-anchor="end" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">ComputePathToPose</text>
+<path d="M1000 47 L1040 47 L1040 304 L1000 304" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M1040 304 L1040 425 L1000 425" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="1048" y="240" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">FollowPath</text>
+<text x="1048" y="370" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">Spin, Wait,</text>
+<text x="1048" y="386" text-anchor="start" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">BackUp</text>
+<path d="M825 340 L825 530" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M933 452 L933 530" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="817" y="480" text-anchor="end" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/cmd_vel_nav</text>
+<path d="M800 557 L625 557" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="713" y="549" text-anchor="middle" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/cmd_vel_smoothed</text>
+<path d="M430 557 L345 557 L345 330" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="388" y="549" text-anchor="middle" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/cmd_vel</text>
+<path d="M285 330 L285 448 L225 448" fill="none" stroke="#8d8b82" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="279" y="402" text-anchor="end" font-size="15" font-family="Consolas, monospace" fill="#1f1f1d">/joint_states</text>
+</svg>
