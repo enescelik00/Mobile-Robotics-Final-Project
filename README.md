@@ -82,6 +82,10 @@ ros2 launch serabot_navigation navigation.launch.py
 This loads `maps/greenhouse.yaml` (`map:=<path>` selects another map). The map origin is the
 spawn point of the robot, so AMCL starts at the correct pose (0, 0, 0).
 
+Wait until the **Navigation 2** panel in RViz shows navigation and localization as active. If it
+does not within about a minute, Nav2 got stuck while starting (we saw this once): stop the launch
+with Ctrl+C, wait until it has closed and start it again.
+
 Send the goals of [`goals.yaml`](src/serabot_navigation/config/goals.yaml) in sequence:
 
 ```bash
@@ -97,9 +101,10 @@ Give a wrong pose with **2D Pose Estimate** in RViz, then drive the robot with
 wrong. Compare the laser points with the walls: a small particle cloud alone does not prove
 that the pose is right.
 
-If the estimate does not converge, set the correct pose with **2D Pose Estimate**. AMCL can
-also spread its particles over the whole map. Drive the robot slowly into the depot afterwards;
-turning on the spot in a corridor was not enough in our tests, because the corridors look alike:
+If the estimate does not converge, set the correct pose with **2D Pose Estimate**; this worked
+every time in our tests. AMCL can also spread its particles over the whole map. That is less
+reliable: turning in a corridor never found the pose, because the corridors look alike, and
+driving on into the depot found it only in some of the runs:
 
 ```bash
 ros2 service call /reinitialize_global_localization std_srvs/srv/Empty

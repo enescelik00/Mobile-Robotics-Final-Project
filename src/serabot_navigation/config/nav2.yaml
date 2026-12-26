@@ -7,10 +7,11 @@ amcl:
   ros__parameters:
     # Odometry noise: 0.2 is far too much for our odometry. The heading spread it causes made the
     # estimate lag 0.2 m behind in the corridors, where the scan hardly fixes x.
-    # Measured drift against the true pose: 0.03 m and 0.5 deg over 71 m driven by Nav2, but
-    # 0.4 to 1.1 m and 3 to 8 deg over 37 m with many in-place turns at teleop speeds (it jumps at
-    # abrupt clockwise accelerations). 0.05 gave a smaller error than 0.2 on both recordings;
-    # lower values (0.005) recover worse when the odometry drifts.
+    # Measured drift against the true pose: 0.03 m and 0.5 deg over 71 m driven by Nav2. On 37 m
+    # tours with many in-place turns it was 0.4 to 1.1 m until the drive got its minimum
+    # accelerations (gazebo_drive.xacro); now it is below 0.01 m. 0.05 gave a smaller error than
+    # 0.2 with good and with drifting odometry; 0.005 recovers worse when the odometry drifts,
+    # which can still happen when the robot pushes against a wall.
     alpha1: 0.2
     alpha2: 0.05  # heading noise from driving; spread headings shorten the mean step
     alpha3: 0.05  # distance noise from driving; each of the two alone halved the lag

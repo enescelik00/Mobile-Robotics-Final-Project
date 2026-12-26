@@ -74,7 +74,7 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - **Dünya donduruldu (25 Aralık):** duvar ve eşya artık değişmez
 - [x] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut: `ros2 launch serabot_gazebo spawn_obstacle.launch.py`
   - Varsayılan yer harita koordinatında (8.0, −0.175); eski H1 (7.5, 0) hedefiyle çakışıyor, hedefler değişecek
-  - Açık konu: Anıl'ın kasalı tek denemesinde 6 kurtarma davranışı oldu; Enes'in makinesinde 3 koşuda 0. Sebebi bulunamadı
+  - Anıl'ın kasalı ilk denemesindeki 6 kurtarma davranışının sebebi: Nav2'nin 20 ms'lik `default_server_timeout` süresi yavaş makinede yetmiyor. 500 ms ile 0 kurtarma
 
 **Enes, konumlama ve navigasyon** (A4'ü beklemez; mevcut seranın geçici haritasıyla başlar)
 - [x] E1. AMCL ayarları ve `navigation.launch.py`: dünya + robot + harita + AMCL + Nav2 + RViz
@@ -104,15 +104,23 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 
 - [x] **Enes (E6):** nihai haritaya geçiş, hedef noktalarının seçimi
   - Hedefler: H1 depo girişi, H2 deponun güneyi, H3 seranın batısı. `xy_goal_tolerance` 0.15, `GoalAngleCritic` eşiği 0.15
-  - Odometri: Nav2'nin yumuşak sürüşünde kayma çok az; bol dönüşlü 37 m'lik sürüşte 0.4–1.1 m ve 3–8°. Hata sert kalkış ve duruşlarda, sadece saat yönündeki ivmelenmede oluşuyor (sebebi bulunamadı)
+  - Odometri: Nav2'nin yumuşak sürüşünde kayma çok az; bol dönüşlü 37 m'lik sürüşte 0.4–1.1 m ve 3–8°. Hata sert kalkış ve duruşlarda, sadece saat yönündeki ivmelenmede oluşuyordu
+  - Sebebi: `gazebo_drive.xacro`'da minimum ivme sınırı yoktu, Gazebo bunu "sınırsız" sayıyor. Anıl ekledi; aynı turlarda kayma 0.42 / 0.72 / 1.11 m'den 0.01 m'nin altına indi (E7)
 - [x] **Enes:** T1 konumlama ve T2 yanlış başlangıç pozu testleri
   - T1: 9/9 hedef, AMCL hatası en çok 0.15 m. T2a: 3/3, 4–8 s'de toplandı. T2b: 0/3, tahmin 1.7 m yanlış yerde kalıyor
   - Kurtarma: doğru pozu yeniden vermek 3/3; global konumlama koridorda dönüşle 0/6, depoya kadar sürülünce 4/4 (yarıda kalan 2 deneme sayılmadı)
 - [x] **Enes:** T3 üç hedef
   - 3 tekrar, 9/9 hedef, kurtarma 0, çarpışma yok. En küçük mesafe 0.133 m, varış hatası 0.07–0.12 m ve en çok 12.6°
   - Kasalı 2 koşu: 6/6 hedef, kurtarma 0, kasaya en küçük mesafe 0.147 m
-- [ ] **Anıl:** T4 yeni engel
-- [ ] **Anıl:** T5 TF ağacı ve `use_sim_time` kontrolü
+- [x] **Anıl:** T4 yeni engel: `docs/report/obstacle_*.png`
+  - Anıl'ın ölçümü (RViz açık, 2 koşu): 6/6 hedef, kurtarma 0, kasaya en az 0.145 m
+- [x] **Anıl:** T5 TF ağacı ve `use_sim_time` kontrolü: `docs/report/tf_tree.png`
+- [x] **Enes (E7):** T1–T3 ve engel testi son kodla tekrarlandı (ivme sınırı ve 500 ms süre sonrası)
+  - T1/T3: aynı 3 turda 9/9 hedef, kurtarma 0, çarpışma yok; AMCL hatası en çok 0.14 m, varış hatası 0.06–0.12 m, en küçük mesafe 0.132 m
+  - Kasalı 3 koşu (biri Gazebo + RViz pencereleri açık): 9/9 hedef, kurtarma 0, kasaya en küçük mesafe 0.120 m, varış açısı hatası en çok 12.7°
+  - T2a 3/3 (4.3 s), T2b 0/3. Doğru pozu yeniden vermek 3/3. Global konumlamadan sonra depoya sürmek bu kez 1/3 (E6'da 4/4): güvenilir değil
+  - Pencereler açıkken gerçek zaman oranı 0.41
+  - Açık konu: 6 açılışın 1'inde Nav2 active olmadı (`map_server` cevabı kayboldu); kapatıp yeniden açınca düzeldi. Demoda aynısı yapılır
 - [ ] **Ortak:** kod dondurma, **26 Aralık gece**
 
 ### Aşama 3: Rapor ve video (27 Aralık)
