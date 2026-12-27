@@ -122,15 +122,15 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
   - T2a 3/3 (4.3 s), T2b 0/3. Doğru pozu yeniden vermek 3/3. Global konumlamadan sonra depoya sürmek bu kez 1/3 (E6'da 4/4): güvenilir değil. Koridorda yalnız dönüş 1/6
   - Pencereler açıkken gerçek zaman oranı 0.41
   - Açık konu: 7 açılışın 1'inde Nav2 active olmadı (`map_server` cevabı kayboldu); kapatıp yeniden açınca düzeldi. Demoda aynısı yapılır
-- [ ] **Ortak:** kod dondurma, **26 Aralık gece**
+- [x] **Ortak:** kod dondurma, **26 Aralık gece**
 
 ### Aşama 3: Rapor ve video (27 Aralık)
 
-- [ ] **Anıl:** raporda dünya, haritalama, TF ağacı, engel testi
-- [ ] **Enes:** raporda konumlama, navigasyon, sistem diyagramı, README
-- [ ] **Ortak:** parametre tablosu, sorunlar ve çözümler, sınırlamalar, katkı tablosu
+- [x] **Anıl:** raporda dünya, haritalama, TF ağacı, engel testi
+- [x] **Enes:** raporda konumlama, navigasyon, sistem diyagramı, README
+- [x] **Ortak:** parametre tablosu, sorunlar ve çözümler, sınırlamalar, katkı tablosu
 - [ ] **Enes:** yedek demo videosu (demo makinesi Enes'in dizüstüsü)
-- [ ] **Ortak:** repo hocanın erişimine açılır (§7)
+- [x] **Ortak:** repo hocanın erişimine açılır (§7)
 - [ ] **Ortak:** PDF Canvas'a yüklenir, hedef 20:00
 
 ### Aşama 4: Sunum (27 Aralık gece, 28 Aralık sabah)

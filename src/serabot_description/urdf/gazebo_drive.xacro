@@ -16,8 +16,8 @@
         <wheel_separation>${wheel_separation}</wheel_separation>
         <wheel_radius>${wheel_radius}</wheel_radius>
         <!-- A missing minimum means no limit at all in Gazebo: braking and clockwise turns were
-             instant, the wheels slipped and /odom was up to 92 deg off after four abrupt
-             in-place turns (0 deg with these limits). -->
+             instant, the wheels slipped and /odom was about 3 deg off after four abrupt
+             in-place turns at 1 rad/s (0 deg with these limits). -->
         <min_linear_acceleration>${-drive_max_linear_accel}</min_linear_acceleration>
         <min_angular_acceleration>${-drive_max_angular_accel}</min_angular_acceleration>
         <max_linear_acceleration>${drive_max_linear_accel}</max_linear_acceleration>

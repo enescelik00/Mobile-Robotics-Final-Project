@@ -59,6 +59,7 @@ figcaption { font-size: 8.9pt; line-height: 1.4; color: #55534c; margin-top: 3.5
 <p><b>Environment:</b> Ubuntu 26.04, ROS 2 Lyrical, Gazebo Jetty, Nav2 1.5.4 and <code>slam_toolbox</code> 2.10.0. The README explains the installation and how to run both modes and the tests.</p>
 <p>Our package <code>serabot_navigation</code> contains the launch files, the parameters, the saved map and the RViz views. Each mode has one launch file:</p>
 <pre>ros2 launch serabot_navigation mapping.launch.py       # world + robot + SLAM + RViz
+ros2 run serabot_navigation mapping_tour.py            # drives the mapping tour by itself
 ros2 launch serabot_navigation navigation.launch.py    # saved map + AMCL + Nav2 instead of SLAM
 ros2 run serabot_navigation send_goals.py              # sends the three goals in sequence</pre>
 
@@ -72,7 +73,7 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <p><b>World.</b> A single room is not enough for this project, so we extended the midterm greenhouse:</p>
 <ul>
 <li><b>Greenhouse, 10 × 6 m:</b> three plant beds form parallel corridors, 1.25 m wide in the middle and 1.0 m wide along the walls. Five pots stand in the way. Beside three of them only 0.90 m is free.</li>
-<li><b>Depot, 4.5 × 6 m:</b> a second room behind a 1.2 m wide door, with a partition wall, a shelf, a crate, a workbench, a pallet and a water tank.</li>
+<li><b>Depot, 4.5 × 6 m:</b> a second room behind a 1.2 m wide door, with a partition wall, a shelf, a storage crate, a workbench, a pallet and a water tank.</li>
 </ul>
 <p>The depot is asymmetric on purpose. The greenhouse alone looks almost the same after a 180° turn, which can mislead the localization.</p>
 
@@ -87,7 +88,7 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 
 <h3>2.3 Nodes and topics</h3>
 <figure><img src="diagram_navigation.svg" alt="Node and topic diagram of the navigation mode"><figcaption>Figure 3. Navigation mode. Blue nodes are the ones we configured or wrote. AMCL estimates the pose, NavFn plans the path and MPPI follows it. Every speed command passes the velocity smoother and the collision monitor before it reaches the robot. Nav2 also starts servers that we do not use (route, docking, following, waypoint and path smoothing); they are left out.</figcaption></figure>
-<figure><img src="diagram_mapping.svg" alt="Node and topic diagram of the mapping mode"><figcaption>Figure 4. Mapping mode. <code>slam_toolbox</code> replaces the map server, AMCL and Nav2. In this mode the robot can be driven with the keyboard; for the final map we used a script instead (Section 4.1).</figcaption></figure>
+<figure><img src="diagram_mapping.svg" alt="Node and topic diagram of the mapping mode"><figcaption>Figure 4. Mapping mode. <code>slam_toolbox</code> replaces the map server, AMCL and Nav2. In this mode the robot can be driven with the keyboard; for the final map <code>mapping_tour.py</code> drove it instead (Section 4.1).</figcaption></figure>
 
 <table>
 <caption style="text-align:left; font-size:8.9pt; color:#55534c; padding-bottom:3pt">Table 1. Topic names and message types.</caption>
@@ -113,7 +114,7 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <h3>2.4 TF frames</h3>
 <figure><img src="diagram_tf.svg" alt="TF frames"><figcaption>Figure 5. TF frames and who publishes them.</figcaption></figure>
 <figure><img class="frame" src="tf_tree.png" alt="rqt_tf_tree screenshot" style="width:84%"><figcaption>Figure 6. The TF tree in <code>rqt_tf_tree</code>, navigation mode. The chain from <code>map</code> to the sensor frames is complete. The tool shows every broadcaster as <code>default_authority</code>; Figure 5 names the real ones.</figcaption></figure>
-<p>All nodes use simulation time. Both launch files set <code>use_sim_time: true</code> for everything they start. We checked the running navigation mode: every node that offers its parameters reported <code>true</code>, and the internal helper nodes without a parameter service also listen to <code>/clock</code>.</p>
+<p>All nodes use simulation time. Both launch files set <code>use_sim_time: true</code> for everything they start. We checked the running navigation mode: every node that answered the query reported <code>true</code>. Two internal nodes of <code>bt_navigator</code> did not answer, but they also listen to <code>/clock</code>.</p>
 
 <h2>3. Configuration</h2>
 <p>We started from the default files of Nav2 and <code>slam_toolbox</code>. The tables list the important values we changed; in the parameter files each of them has a comment with the reason. “Default” is the value in the installed version.</p>
@@ -174,12 +175,12 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <p>The screenshots are cropped to the map area of RViz. They show single runs recorded before the last correction of the robot model (Section 5, problem 6), so an error in a caption belongs to that picture. The tables in this section contain the final measurements.</p>
 
 <h3>4.1 Mapping</h3>
-<p>For the final map, a script drove the robot through 45 waypoints, along every corridor and through both parts of the depot. To steer the robot, the script used the true position from Gazebo. SLAM did not use this position; it worked only with the scan and the wheel odometry. The script is not in the repository.</p>
-<p>The tour was 58 m long and took 213 s of simulation time. The wheel odometry drifted by about 0.4 m and 8 to 10° on the way; the robot model had not been corrected yet (Section 5, problem 6). SLAM corrected this drift: its position error was 0.034 m on average and at most 0.06 m.</p>
+<p>For the final map, the script <code>mapping_tour.py</code> in <code>serabot_navigation</code> drove the robot through 45 waypoints, along every corridor and through both parts of the depot. To steer the robot, the script used the true position from Gazebo. SLAM did not use this position; it worked only with the scan and the wheel odometry. We cleaned up the script after the final map; the route is the same.</p>
+<p>The tour was 58 m long and took 213 s of simulation time. The wheel odometry drifted by up to 1.23 m and 8.9° on the way; the robot model had not been corrected yet (Section 5, problem 6). SLAM corrected this drift: its position error was 0.034 m on average and at most 0.06 m.</p>
 <p>Figures 8 to 11 show a later repetition of the same route (error 0.021 m on average, at most 0.04 m), not the tour that produced the saved map. The blue line is the pose graph of <code>slam_toolbox</code>, and the red points are the current scan.</p>
 <div class="grid">
 <figure><div class="crop map"><img src="mapping_during_1.png" alt="Mapping, first corridor"></div><figcaption>Figure 8. During mapping: the first corridor is done and the robot sees the depot through the door.</figcaption></figure>
-<figure><div class="crop map"><img src="mapping_during_2.png" alt="Mapping, depot"></div><figcaption>Figure 9. The robot has driven around the crate and enters the south part of the depot.</figcaption></figure>
+<figure><div class="crop map"><img src="mapping_during_2.png" alt="Mapping, depot"></div><figcaption>Figure 9. The robot has driven around the storage crate of the depot and enters the south part of the depot.</figcaption></figure>
 <figure><div class="crop map"><img src="mapping_during_3.png" alt="Mapping, south corridor"></div><figcaption>Figure 10. Back in the greenhouse, along the south wall. Grey areas are still unknown.</figcaption></figure>
 <figure><div class="crop map"><img src="mapping_after.png" alt="Mapping finished"></div><figcaption>Figure 11. After mapping: all corridors are closed loops and only the inside of objects is unknown.</figcaption></figure>
 </div>
@@ -254,7 +255,7 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <tr><td>2, without windows</td><td>3 of 3</td><td>0</td><td>0.177 m</td><td>0.134 m (pot)</td></tr>
 <tr><td>3, Gazebo and RViz windows open</td><td>3 of 3</td><td>0</td><td>0.120 m</td><td>0.120 m (crate)</td></tr>
 </table>
-<figure><div class="crop nav" style="width:60%"><img src="obstacle_before.png" alt="Crate added"></div><figcaption>Figure 21. Before the start: the LiDAR already sees the crate (three red points in front of the door), but the costmaps do not contain it yet.</figcaption></figure>
+<figure><div class="crop nav" style="width:60%"><img src="obstacle_before.png" alt="Crate added"></div><figcaption>Figure 21. Before the start: the LiDAR already sees the crate (three red points in front of the door), but the costmaps do not contain it yet. This picture is from a different run than Figures 22 to 24, made with the 20 ms timeout (Section 5, problem 7).</figcaption></figure>
 <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
 <figure><div class="crop near"><img src="obstacle_detected.png" alt="Crate detected"></div><figcaption>Figure 22. Close to the crate: it is now in the local costmap (blue and red area), and the global plan leads around its north side.</figcaption></figure>
 <figure><div class="crop near"><img src="obstacle_avoiding.png" alt="Driving around the crate"></div><figcaption>Figure 23. The robot passes on the south side instead, and the global plan has been updated.</figcaption></figure>
@@ -267,20 +268,21 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <p><b>3. SLAM closed a loop with the wrong corridor.</b> The parallel corridors look alike. With <code>loop_search_space_dimension</code> at 3.0 m, <code>slam_toolbox</code> searched 1.5 m to each side for a known place. It matched the neighbouring corridor, and the pose jumped by 1.33 m. Before the jump the pose had been correct within 0.1 m, so a search of 0.5 m to each side is enough. With 1.0 m the final map was built without such a jump. We did not test the default of 8.0 m.</p>
 <p><b>4. AMCL lagged behind.</b> In the corridors the estimate stayed about 0.2 m behind the robot, because the scan hardly shows the position along a corridor. The default noise values spread the particles too much. We replayed one recording of 71 m with ten settings. With <code>alpha2</code> and <code>alpha3</code> at 0.05 the mean error at the corridor goal fell from 0.206 to 0.060 m. Even lower values were better with good odometry, but clearly worse when we added odometry errors.</p>
 <p><b>5. The robot got stuck beside the goal.</b> After we lowered the goal tolerance to 0.15 m, the robot failed to reach H3. It started turning to the goal heading while it was still 0.5 m away. It ended with the right heading but 0.17 m beside the goal, and a differential-drive robot cannot move sideways. Now the heading counts only within the last 0.15 m, so the robot first reaches the point and then turns.</p>
-<p><b>6. A missing acceleration limit in our robot model.</b> On three 37 m tours with many turns the odometry drifted by 0.42, 0.72 and 1.11 m, but hardly at all when Nav2 drove smoothly. The error appeared only when the robot braked a left turn or started a right turn. The cause was in the midterm model: we had set the maximum accelerations of <code>DiffDrive</code> but not the minimum ones, and Gazebo treats a missing minimum as “no limit”. Braking and right turns were instant, and the wheels slipped. We added the minimum limits and compared:</p>
+<p><b>6. A missing acceleration limit in our robot model.</b> On three 37 m tours with many turns the odometry drifted by 0.42, 0.72 and 1.11 m, but hardly at all when Nav2 drove smoothly. On these tours the error appeared only when the robot braked a left turn or started a right turn. The cause was in the midterm model: we had set the maximum accelerations of <code>DiffDrive</code> but not the minimum ones, and Gazebo treats a missing minimum as “no limit”. Braking and right turns were instant, and the wheels slipped. We added the minimum limits and compared:</p>
 <ul>
-<li><b>Turning:</b> four counterclockwise turns on the spot at 1.0 rad/s, each 1.5 s long with an abrupt stop. The total odometry error of the four turns was 92.8° and 92.2° in two trials, and 0° in both trials with the limits.</li>
-<li><b>Driving:</b> forward and backward at 0.5 m/s. The error fell from 0.16 m to 0.</li>
+<li><b>Turning:</b> four counterclockwise turns on the spot at 1.0 rad/s, each 1.5 s long with an abrupt stop. The total odometry error of the four turns was 2.7° and 3.1° in two trials, and 0° in both trials with the limits.</li>
+<li><b>Driving:</b> forward and backward at 0.5 m/s, four times. The error fell from 0.16 m to 0.</li>
 <li><b>Tours:</b> on the same three 37 m tours the error never exceeded 0.002 m.</li>
 </ul>
 <p class="lead"><b>7. A 20 ms timeout.</b> Nav2 waits only 20 ms for the planner and the controller to confirm a new goal. On the slower of our two computers, a virtual machine, the answer often came too late. This counted as a failure and caused recoveries and aborted goals (error 107); the other computer had none. With 500 ms the problem was gone. The table shows the obstacle test on the slow computer. In the runs with 500 ms the robot stayed at least 0.145 m away from the crate.</p>
 <table>
-<thead><tr><th>Timeout</th><th>RViz</th><th>Run</th><th>Goals reached</th><th>Recoveries</th></tr></thead>
-<tr><td>20 ms</td><td>closed</td><td>1 run</td><td>3 of 3</td><td>6</td></tr>
-<tr><td>20 ms</td><td>open</td><td>1st run</td><td>0 of 3</td><td>3</td></tr>
-<tr><td>20 ms</td><td>open</td><td>2nd run</td><td>2 of 3</td><td>5</td></tr>
-<tr><td>500 ms</td><td>open</td><td>2 runs</td><td>6 of 6</td><td>0</td></tr>
+<thead><tr><th>Run</th><th>Timeout</th><th>RViz</th><th>Goals reached</th><th>Recoveries</th></tr></thead>
+<tr><td>1</td><td>20 ms</td><td>closed</td><td>3 of 3</td><td>6</td></tr>
+<tr><td>2</td><td>20 ms</td><td>open</td><td>0 of 3</td><td>3</td></tr>
+<tr><td>3</td><td>20 ms</td><td>open</td><td>2 of 3</td><td>5</td></tr>
+<tr><td>4 and 5</td><td>500 ms</td><td>open</td><td>6 of 6 together</td><td>0</td></tr>
 </table>
+<p>The first run used an earlier configuration (goal tolerance 0.25 m).</p>
 <p><b>8. Saving the map timed out.</b> By default <code>map_saver_cli</code> waits 2 s for the map. This was too short on the slow computer, so we saved the map with <code>save_map_timeout:=20.0</code>.</p>
 
 <h2>6. Limitations</h2>
@@ -299,7 +301,7 @@ ros2 run serabot_navigation send_goals.py              # sends the three goals i
 <thead><tr><th style="width:22%">Area</th><th>Ahmet Anıl Çay</th><th>Enes Çelik</th></tr></thead>
 <tr><td>World</td><td>Depot with door, partition wall and furniture; model of the obstacle crate and its launch file</td><td>Shared simulation launch file, taken over from the midterm project</td></tr>
 <tr><td>Robot</td><td>Cause of the odometry drift and its correction</td><td>Measurement of the drift on the 37 m tours, before and after the correction</td></tr>
-<tr><td>Mapping</td><td>SLAM parameters, <code>mapping.launch.py</code>, RViz view, final map and its comparison with the dimensions of the world</td><td>–</td></tr>
+<tr><td>Mapping</td><td>SLAM parameters, <code>mapping.launch.py</code>, <code>mapping_tour.py</code>, RViz view, final map and its comparison with the dimensions of the world</td><td>–</td></tr>
 <tr><td>Localization</td><td>–</td><td><code>navigation.launch.py</code>, AMCL tuning, tests with correct and wrong start poses</td></tr>
 <tr><td>Navigation</td><td>Cause of the recoveries and its correction (server timeout)</td><td>Nav2 parameters for our robot, RViz view, <code>send_goals.py</code>, goal poses, three-goal test</td></tr>
 <tr><td>Obstacle test</td><td>Test and screenshots</td><td>Repeated test with measured distances</td></tr>
