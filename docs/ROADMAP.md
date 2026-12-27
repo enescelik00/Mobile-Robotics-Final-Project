@@ -70,6 +70,7 @@ Herkes kendi dosyalarını değiştirir. Karşı tarafın dosyasında değişikl
 - [x] A2. `slam.yaml`: `/scan`, `map`/`odom`/`base_footprint`, 8 m menzil, 0.05 m çözünürlük
 - [x] A3. `mapping.launch.py` + `mapping.rviz`: dünya + robot + SLAM + RViz
 - [x] A4. Nihai harita: `maps/greenhouse.pgm` + `greenhouse.yaml`. Haritalama sırası ve sonrası ekran görüntüleri alınır
+  - Turu `scripts/mapping_tour.py` sürdü (45 nokta, 58 m). Demo makinesinde pencereler açık denendi (27 Aralık): 45/45 nokta, 214 s simülasyon, yaklaşık 6 dk gerçek süre; deneme haritasının hatası ortalama 0.029 m, en çok 0.090 m
   - Dünya ölçüleriyle karşılaştırma: dolu hücrelerin duvar ve eşya yüzeyine uzaklığı ortalama 0.031 m, en çok 0.115 m
   - **Dünya donduruldu (25 Aralık):** duvar ve eşya artık değişmez
 - [x] A5. Haritada olmayan engel modeli (örn. kasa veya el arabası) ve onu dünyaya ekleyen komut: `ros2 launch serabot_gazebo spawn_obstacle.launch.py`

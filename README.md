@@ -23,7 +23,7 @@ Every important value that differs from the package default has a comment with t
 
 | Package | Content |
 |---|---|
-| `serabot_navigation` | `mapping.launch.py`, `navigation.launch.py`, parameters, saved map, RViz setups, `send_goals.py` |
+| `serabot_navigation` | `mapping.launch.py`, `navigation.launch.py`, parameters, saved map, RViz setups, `mapping_tour.py`, `send_goals.py` |
 | `serabot_bringup` | `simulation.launch.py` (world + robot + ROS-Gazebo bridges), used by both modes |
 | `serabot_gazebo` | World with greenhouse and depot, models, `spawn_obstacle.launch.py` |
 | `serabot_description` | Robot model (URDF/Xacro, meshes, sensors) |
@@ -63,6 +63,13 @@ Drive the robot from a second terminal and watch the map grow in RViz:
 
 ```bash
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+Or let a script drive the tour of the final map (about 6 minutes with both windows open). It
+steers with the true pose from Gazebo, which `slam_toolbox` does not get:
+
+```bash
+ros2 run serabot_navigation mapping_tour.py
 ```
 
 Save the map from a third terminal, in the repository root. This overwrites the final map
